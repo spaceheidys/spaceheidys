@@ -1,21 +1,10 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Play, Square, Upload, Loader2, Check, X, Volume2, VolumeX } from "lucide-react";
-
-interface SoundItem {
-  key: string;
-  label: string;
-  defaultPath: string;
-  muteKey: string;
-}
-
-const SOUNDS: SoundItem[] = [
-  { key: "audio_main_music", label: "Main Music", defaultPath: "/audio/main_buddhist.mp3", muteKey: "audio_main_music_muted" },
-  { key: "audio_bell_sound", label: "Bell Sound", defaultPath: "/audio/bell-sounds.mp3", muteKey: "audio_bell_sound_muted" },
-  { key: "audio_flipcard_sound", label: "Flip Card Sound", defaultPath: "/audio/flipcard_sound.mp3", muteKey: "audio_flipcard_sound_muted" },
-  { key: "audio_secret_door", label: "Secret Door Music", defaultPath: "/audio/Cyberpunk_secret_door.mp3", muteKey: "audio_secret_door_muted" },
-];
+import { Play, Square, Upload, Loader2, Check, X, Volume2, VolumeX, Plus, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { MUSIC_LIBRARY_KEY, SOUND_SLOTS, readMusicLibrary, addMusicTrack, moveMusicTrack, replaceMusicTrack, type MusicLibrary, type MusicTrack } from "@/lib/siteMusicLibrary";
 
 interface Props {
   getContent: (key: string) => string;
@@ -27,200 +16,139 @@ interface Props {
   onCancelToggle: () => void;
 }
 
-const SoundConfigSection = ({
-  getContent, updateContent,
-  siteMusicOn, onToggleMusic, confirmingToggle, onConfirmToggle, onCancelToggle,
-}: Props) => {
-  const [playingKey, setPlayingKey] = useState<string | null>(null);
+const SoundConfigSection = ({ getContent, updateContent, siteMusicOn, onToggleMusic, confirmingToggle, onConfirmToggle, onCancelToggle }: Props) => {
+  const [library, setLibrary] = useState(() => readMusicLibrary(getContent(MUSIC_LIBRARY_KEY), getContent));
+  const [playingId, setPlayingId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [uploading, setUploading] = useState<string | null>(null);
-  const [confirmReplace, setConfirmReplace] = useState<string | null>(null);
-  const [pendingFile, setPendingFile] = useState<{ key: string; file: File } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const pendingKey = useRef<string | null>(null);
+  const targetRef = useRef<string | null>(null);
+  const [pending, setPending] = useState<{ id: string | null; file: File } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [categoryName, setCategoryName] = useState("");
+  useEffect(() => () => { audioRef.current?.pause(); }, []);
+  const storedLibrary = getContent(MUSIC_LIBRARY_KEY);
+  const legacyUrls = SOUND_SLOTS.map(slot => getContent(slot.key)).join("\n");
+  useEffect(() => {
+    setLibrary(readMusicLibrary(storedLibrary, getContent));
+    // The parent loads saved content asynchronously after mounting.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storedLibrary, legacyUrls]);
 
-  const getUrl = (item: SoundItem) => {
-    const custom = getContent(item.key);
-    return custom || item.defaultPath;
+  const saveLibrary = async (next: MusicLibrary) => {
+    const { error } = await supabase.from("section_content").upsert({ key: MUSIC_LIBRARY_KEY, content: JSON.stringify(next), updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (error) throw error;
+    await updateContent(MUSIC_LIBRARY_KEY, JSON.stringify(next));
+    setLibrary(next);
   };
 
-  const isMuted = (item: SoundItem) => getContent(item.muteKey) === "true";
-  const isCustom = (item: SoundItem) => !!getContent(item.key);
-
-  const toggleMute = async (item: SoundItem) => {
-    const newVal = isMuted(item) ? "" : "true";
-    await updateContent(item.muteKey, newVal);
-    toast.success(newVal ? `${item.label} muted` : `${item.label} unmuted`);
+  // Check writes before allowing UI state to report success.
+  const saveSetting = async (key: string, content: string) => {
+    const { error } = await supabase.from("section_content").upsert({ key, content, updated_at: new Date().toISOString() }, { onConflict: "key" });
+    if (error) throw error;
+    await updateContent(key, content);
   };
 
-  const playPreview = (item: SoundItem) => {
-    if (playingKey === item.key) {
-      audioRef.current?.pause();
-      audioRef.current = null;
-      setPlayingKey(null);
-      return;
+  const perform = async (action: () => Promise<void>) => {
+    setBusy(true);
+    try { await action(); }
+    catch { toast.error("Could not save music changes"); }
+    finally { setBusy(false); }
+  };
+
+  const preview = async (track: MusicTrack) => {
+    audioRef.current?.pause();
+    if (playingId === track.id) { setPlayingId(null); return; }
+    const audio = new Audio(track.url);
+    audioRef.current = audio;
+    audio.onended = () => setPlayingId(null);
+    audio.onerror = () => { setPlayingId(null); toast.error("Unable to play this track"); };
+    setPlayingId(track.id);
+    try { await audio.play(); } catch { setPlayingId(null); toast.error("Unable to play this track"); }
+  };
+
+  const upload = () => perform(async () => {
+    if (!pending) return;
+    const { file, id } = pending;
+    const path = `audio/${crypto.randomUUID()}.${file.name.split(".").pop()}`;
+    const { error } = await supabase.storage.from("portfolio-images").upload(path, file);
+    if (error) throw error;
+    const { data } = supabase.storage.from("portfolio-images").getPublicUrl(path);
+    const previous = library.tracks.find(t => t.id === id);
+    const next = id ? replaceMusicTrack(library, id, file.name, data.publicUrl) : addMusicTrack(library, { id: crypto.randomUUID(), name: file.name, url: data.publicUrl });
+    await saveLibrary(next);
+    // Replacing an assigned track also replaces the active sound, without changing its mute state.
+    if (previous) {
+      for (const slot of SOUND_SLOTS) {
+        if ((getContent(slot.key) || slot.defaultPath) === previous.url) await saveSetting(slot.key, data.publicUrl);
+      }
     }
     audioRef.current?.pause();
-    const audio = new Audio(getUrl(item));
-    audio.onended = () => setPlayingKey(null);
-    audio.play().catch(() => {});
-    audioRef.current = audio;
-    setPlayingKey(item.key);
-  };
+    setPlayingId(null);
+    setPending(null);
+    toast.success(id ? "Track replaced" : "Track added");
+  });
 
-  const triggerUpload = (key: string) => {
-    pendingKey.current = key;
-    fileRef.current?.click();
-  };
+  const iconButton = "h-8 w-8 shrink-0";
+  const selectClass = "h-8 min-w-0 rounded border border-input bg-background px-2 text-xs text-foreground";
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    const key = pendingKey.current;
-    if (!file || !key) return;
-    if (!file.type.startsWith("audio/")) { toast.error("Audio files only"); return; }
-    if (file.size > 15 * 1024 * 1024) { toast.error("Max 15MB"); return; }
-    setPendingFile({ key, file });
-    if (fileRef.current) fileRef.current.value = "";
-  };
-
-  const confirmUpload = async () => {
-    if (!pendingFile) return;
-    const { key, file } = pendingFile;
-    setUploading(key);
-    const ext = file.name.split(".").pop();
-    const path = `audio/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-    const { error } = await supabase.storage.from("portfolio-images").upload(path, file);
-    if (error) { toast.error("Upload failed"); setUploading(null); setPendingFile(null); return; }
-    const { data: urlData } = supabase.storage.from("portfolio-images").getPublicUrl(path);
-    await updateContent(key, urlData.publicUrl);
-    toast.success("Sound replaced");
-    setUploading(null);
-    setConfirmReplace(null);
-    setPendingFile(null);
-  };
-
-  const cancelUpload = () => {
-    setPendingFile(null);
-  };
-
-  const resetToDefault = async (item: SoundItem) => {
-    await updateContent(item.key, "");
-    toast.success("Reset to default");
-    setConfirmReplace(null);
-  };
-
-  return (
-    <div className="space-y-3 border-t border-border pt-4 pb-2">
-      <input ref={fileRef} type="file" accept="audio/*" className="hidden" onChange={handleFileSelect} />
-
-      {/* Global toggle */}
-      <div className="flex items-center gap-3">
-        <p className="text-xs text-muted-foreground font-display tracking-widest uppercase">Site Music</p>
-        {confirmingToggle ? (
-          <span className="flex items-center gap-1">
-            <button onClick={onConfirmToggle} className="flex items-center gap-0.5 px-1.5 py-0.5 border border-foreground text-foreground text-[9px] font-display tracking-[0.15em] uppercase hover:bg-foreground hover:text-background transition-colors"><Check size={9} /> YES</button>
-            <button onClick={onCancelToggle} className="flex items-center gap-0.5 px-1.5 py-0.5 border border-border text-muted-foreground text-[9px] font-display tracking-[0.15em] uppercase hover:text-foreground hover:border-foreground transition-colors"><X size={9} /> NO</button>
-          </span>
-        ) : (
-          <button onClick={onToggleMusic} className={`px-3 py-1.5 border text-xs font-display tracking-[0.2em] uppercase transition-colors ${siteMusicOn ? "border-foreground text-foreground bg-foreground/10" : "border-border text-muted-foreground hover:text-foreground hover:border-foreground"}`}>
-            {siteMusicOn ? "ON" : "OFF"}
-          </button>
-        )}
+  const renderTrack = (track: MusicTrack) => {
+    const activeSlots = SOUND_SLOTS.filter(slot => (getContent(slot.key) || slot.defaultPath) === track.url);
+    return <div key={track.id} className="flex flex-wrap items-center gap-2 border-b border-border/50 py-2 last:border-0">
+      <Button variant="ghost" size="icon" className={iconButton} aria-label={`${playingId === track.id ? "Stop" : "Play"} ${track.name}`} title={playingId === track.id ? "Stop" : "Play"} onClick={() => preview(track)}>{playingId === track.id ? <Square /> : <Play />}</Button>
+      <div className="min-w-0 flex-1 basis-32">
+        <p className="break-words text-xs font-display">{track.name}</p>
+        {activeSlots.length > 0 && <p className="text-[10px] text-muted-foreground">{activeSlots.map(s => s.label).join(" · ")}</p>}
       </div>
+      <select aria-label={`Category for ${track.name}`} className={`${selectClass} w-36`} value={track.category} disabled={busy} onChange={e => { const category = e.target.value; void perform(async () => { await saveLibrary(moveMusicTrack(library, track.id, category)); }); }}>
+        <option value="">Unassigned</option>{library.categories.map(c => <option key={c} value={c}>{c}</option>)}
+      </select>
+      <select aria-label={`Use ${track.name} for`} value="" disabled={busy} className={`${selectClass} w-36`} onChange={e => { const key = e.target.value; if (key) void perform(async () => { await saveSetting(key, track.url); toast.success("Sound assigned"); }); }}>
+        <option value="">Use for…</option>{SOUND_SLOTS.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
+      </select>
+      <Button variant="outline" size="icon" className={iconButton} disabled={busy} aria-label={`Replace ${track.name}`} title="Replace track" onClick={() => { targetRef.current = track.id; fileRef.current?.click(); }}><Upload /></Button>
+    </div>;
+  };
 
-      {/* Sound list */}
-      <div className="space-y-1.5">
-        {SOUNDS.map((item) => {
-          const muted = isMuted(item);
-          return (
-            <div key={item.key} className="space-y-1">
-              <div className={`group flex items-center gap-2 px-2 py-1.5 rounded hover:bg-secondary/50 transition-colors ${muted ? "opacity-40" : ""}`}>
-                {/* Mute toggle */}
-                <button
-                  onClick={() => toggleMute(item)}
-                  className="text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
-                  title={muted ? "Unmute" : "Mute"}
-                >
-                  {muted ? <VolumeX size={12} /> : <Volume2 size={12} />}
-                </button>
-
-                {/* Play/Stop */}
-                <button
-                  onClick={() => playPreview(item)}
-                  className="text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
-                  title={playingKey === item.key ? "Stop" : "Play"}
-                >
-                  {playingKey === item.key ? <Square size={11} /> : <Play size={11} />}
-                </button>
-
-                {/* Label */}
-                <span className="text-xs font-display tracking-wider text-foreground/80 flex-1">
-                  {item.label}
-                </span>
-
-                {/* Custom badge */}
-                {isCustom(item) && (
-                  <span className="text-[8px] font-display tracking-wider text-yellow-400 uppercase">custom</span>
-                )}
-
-                {/* Replace / Reset */}
-                {confirmReplace === item.key ? (
-                  <span className="flex items-center gap-1">
-                    <button
-                      onClick={() => triggerUpload(item.key)}
-                      className="text-[8px] font-display tracking-wider text-foreground/70 hover:text-foreground transition-colors border border-border px-1.5 py-0.5"
-                    >
-                      UPLOAD
-                    </button>
-                    {isCustom(item) && (
-                      <button
-                        onClick={() => resetToDefault(item)}
-                        className="text-[8px] font-display tracking-wider text-muted-foreground hover:text-foreground transition-colors border border-border px-1.5 py-0.5"
-                      >
-                        DEFAULT
-                      </button>
-                    )}
-                    <button onClick={() => setConfirmReplace(null)} className="text-muted-foreground hover:text-foreground"><X size={9} /></button>
-                  </span>
-                ) : uploading === item.key ? (
-                  <Loader2 size={11} className="animate-spin text-muted-foreground" />
-                ) : (
-                  <button
-                    onClick={() => setConfirmReplace(item.key)}
-                    className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-foreground transition-all"
-                    title="Replace sound"
-                  >
-                    <Upload size={11} />
-                  </button>
-                )}
-              </div>
-
-              {/* Upload confirmation YES/NO */}
-              {pendingFile?.key === item.key && (
-                <div className="flex items-center gap-2 ml-6 px-2 py-1 border border-border/50 bg-muted/20 rounded">
-                  <span className="text-[9px] font-display tracking-widest text-muted-foreground truncate flex-1">
-                    Replace with "{pendingFile.file.name}"?
-                  </span>
-                  <button
-                    onClick={confirmUpload}
-                    className="flex items-center gap-0.5 px-1.5 py-0.5 border border-foreground text-foreground text-[9px] font-display tracking-[0.15em] uppercase hover:bg-foreground hover:text-background transition-colors"
-                  >
-                    <Check size={9} /> YES
-                  </button>
-                  <button
-                    onClick={cancelUpload}
-                    className="flex items-center gap-0.5 px-1.5 py-0.5 border border-border text-muted-foreground text-[9px] font-display tracking-[0.15em] uppercase hover:text-foreground transition-colors"
-                  >
-                    <X size={9} /> NO
-                  </button>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+  return <div className="space-y-4 border-t border-border pt-4 pb-2">
+    <input ref={fileRef} type="file" accept="audio/*" className="hidden" onChange={e => {
+      const file = e.target.files?.[0]; e.target.value = "";
+      if (!file) return;
+      if (!file.type.startsWith("audio/")) { toast.error("Audio files only"); return; }
+      if (file.size > 15 * 1024 * 1024) { toast.error("Max 15MB"); return; }
+      setPending({ id: targetRef.current, file });
+    }} />
+    <div className="flex flex-wrap items-center gap-3">
+      <p className="text-xs text-muted-foreground font-display uppercase">Site Music</p>
+      {confirmingToggle ? <><Button size="sm" variant="outline" onClick={onConfirmToggle}><Check />YES</Button><Button size="sm" variant="ghost" onClick={onCancelToggle}><X />NO</Button></> : <Button variant="outline" size="sm" onClick={onToggleMusic}>{siteMusicOn ? <Volume2 /> : <VolumeX />}{siteMusicOn ? "ON" : "OFF"}</Button>}
+      <Button variant="outline" size="sm" className="ml-auto" disabled={busy} onClick={() => { targetRef.current = null; fileRef.current?.click(); }}><Plus />Upload music</Button>
     </div>
-  );
+    {pending && <div className="flex flex-wrap items-center gap-2 border border-border p-3">
+      <span className="min-w-0 flex-1 break-words text-xs">{pending.id ? "Replace with" : "Add"} “{pending.file.name}”?</span>
+      <Button size="sm" variant="outline" disabled={busy} onClick={upload}>{busy ? <Loader2 className="animate-spin" /> : <Check />}YES</Button>
+      <Button size="sm" variant="ghost" disabled={busy} onClick={() => setPending(null)}><X />NO</Button>
+    </div>}
+    <div className="grid gap-2 sm:grid-cols-2">
+      {SOUND_SLOTS.map(slot => <div key={slot.key} className="flex min-w-0 items-center gap-2 border-b border-border py-2">
+        <Button variant="ghost" size="icon" className={iconButton} disabled={busy} title={`Mute ${slot.label}`} aria-label={`Mute ${slot.label}`} onClick={() => perform(async () => { await saveSetting(slot.muteKey, getContent(slot.muteKey) === "true" ? "" : "true"); })}>{getContent(slot.muteKey) === "true" ? <VolumeX /> : <Volume2 />}</Button>
+        <span className="min-w-0 flex-1 text-xs">{slot.label}</span>
+        <Button variant="ghost" size="icon" className={iconButton} disabled={busy} title="Reset to default" aria-label={`Reset ${slot.label} to default`} onClick={() => perform(async () => { await saveSetting(slot.key, ""); toast.success("Reset to default"); })}><RotateCcw /></Button>
+      </div>)}
+    </div>
+    <form className="flex gap-2" onSubmit={e => { e.preventDefault(); const name = categoryName.trim(); if (!name || library.categories.includes(name)) return; void perform(async () => { await saveLibrary({ ...library, categories: [...library.categories, name] }); setCategoryName(""); }); }}>
+      <Input aria-label="New music category" placeholder="New category" value={categoryName} maxLength={60} onChange={e => setCategoryName(e.target.value)} className="h-9 max-w-64" />
+      <Button variant="outline" size="icon" className="h-9 w-9" title="Add category" aria-label="Add category" disabled={busy || !categoryName.trim()}><Plus /></Button>
+    </form>
+    {library.categories.map(category => <section key={category} className="space-y-1">
+      <h4 className="border-b border-border pb-2 text-xs font-display uppercase break-words">{category}</h4>
+      {library.tracks.filter(t => t.category === category).map(renderTrack)}
+      {!library.tracks.some(t => t.category === category) && <p className="py-2 text-xs text-muted-foreground">—</p>}
+    </section>)}
+    <section className="space-y-1">
+      <h4 className="border-b border-border pb-2 text-xs font-display uppercase">Unassigned</h4>
+      {library.tracks.filter(t => !t.category).map(renderTrack)}
+      {!library.tracks.some(t => !t.category) && <p className="py-2 text-xs text-muted-foreground">—</p>}
+    </section>
+  </div>;
 };
 
 export default SoundConfigSection;

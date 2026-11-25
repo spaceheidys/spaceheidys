@@ -8,3 +8,5 @@
 - [x] Center the deck and match all card corner rounding.
 - [x] Add and verify the admin three-card spread toggle and original single-card mode.
 - [x] Play the configured flip sound when each pinned spread card closes.
+- [x] Organize Site Music into categories with upload, replacement, and track assignment.
+- [x] Verify saved music categories and track changes in the admin.
