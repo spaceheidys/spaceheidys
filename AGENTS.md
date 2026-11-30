@@ -9,4 +9,4 @@
 - Store the ABOUT mask toggle in section content settings and replace the shared ABOUT body in normal and expanded views; this is presentation-only, not encryption or private-data authorization.
 - Keep portfolio dealing in PortfolioCardSpread with pure cardSpread transitions; capture actual visible images so pinned cards do not change when the deck advances, and reset the spread on section exit.
 - Store the card-spread presentation toggle in existing section content settings; off renders the original PortfolioCard and its original sizing without drag targets.
-- Store the categorized audio library in section content, retaining existing audio keys for playback assignments; organizing tracks must not change the site's active sounds.
+- Store the categorized audio library in section content, retaining existing audio keys for playback assignments; organizing tracks must not change the site's active sounds.- TARO screen reuses the LVLUP BgSection/ScreenAudio with section_content keys prefixed taro_bg; it opens only from a full card spread.

@@ -43,7 +43,7 @@ const fadeTo = (audio: HTMLAudioElement, target: number, ms = FADE_MS, onDone?: 
 };
 
 /** Plays a per-screen music file or radio stream while its overlay is open. */
-const ScreenAudio = ({ url, volume, active = true, muted: mutedProp, onMutedChange }: ScreenAudioProps) => {
+export const ScreenAudio = ({ url, volume, active = true, muted: mutedProp, onMutedChange }: ScreenAudioProps) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cancelFadeRef = useRef<() => void>(() => {});
   const [internalMuted, setInternalMuted] = useState(false);

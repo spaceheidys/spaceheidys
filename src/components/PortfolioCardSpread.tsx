@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ComponentProps, type PointerEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Plus } from "lucide-react";
+import { Plus, ChevronRight } from "lucide-react";
+import { createPortal } from "react-dom";
+import TaroScreen from "@/components/TaroScreen";
 import PortfolioCard from "@/components/PortfolioCard";
 import { Button } from "@/components/ui/button";
 import { useSoundContext } from "@/contexts/SoundContext";
@@ -18,6 +20,7 @@ export default function PortfolioCardSpread(props: Props) {
   const [deckKey, setDeckKey] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  const [taroOpen, setTaroOpen] = useState(false);
   const [hover, setHover] = useState<CardSlot | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const targets = useRef<Partial<Record<CardSlot, HTMLDivElement>>>({});
@@ -155,6 +158,16 @@ export default function PortfolioCardSpread(props: Props) {
           </motion.div>
         )}
       </AnimatePresence>
+      {createPortal(<AnimatePresence>
+        {full && !complete && !taroOpen && (
+          <motion.button key="taro-arrow" type="button" onClick={() => setTaroOpen(true)} aria-label="Open TARO"
+            className="fixed right-3 sm:right-8 top-1/2 -translate-y-1/2 z-[160] flex h-10 w-10 items-center justify-center rounded-full border border-foreground/30 bg-background/40 text-foreground/70 hover:text-foreground"
+            initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }}>
+            <ChevronRight size={20} strokeWidth={1.5} />
+          </motion.button>
+        )}
+      </AnimatePresence>, document.body)}
+      <AnimatePresence>{taroOpen && <TaroScreen key="taro" onClose={() => setTaroOpen(false)} />}</AnimatePresence>
     </div>
   );
 }

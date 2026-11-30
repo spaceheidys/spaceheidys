@@ -18,7 +18,7 @@ interface BgSectionProps {
   layer2Key?: string;
 }
 
-const BgSection = ({ storageKey, title, get, update, layer2Key }: BgSectionProps) => {
+export const BgSection = ({ storageKey, title, get, update, layer2Key }: BgSectionProps) => {
   const [uploading, setUploading] = useState(false);
   const [layer2Uploading, setLayer2Uploading] = useState(false);
   const [audioUploading, setAudioUploading] = useState(false);

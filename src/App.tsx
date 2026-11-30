@@ -37,6 +37,7 @@ const Gallery = lazyWithRetry(() => import("./pages/Gallery"));
 const SecretPage = lazyWithRetry(() => import("./pages/SecretPage"));
 const Admin = lazyWithRetry(() => import("./pages/Admin"));
 const AdminMain = lazyWithRetry(() => import("./pages/AdminMain"));
+const AdminTaro = lazyWithRetry(() => import("./pages/AdminTaro"));
 const AdminMainLvlup = lazyWithRetry(() => import("./pages/AdminMainLvlup"));
 const AdminLogin = lazyWithRetry(() => import("./pages/AdminLogin"));
 const ResetPassword = lazyWithRetry(() => import("./pages/ResetPassword"));
@@ -75,6 +76,7 @@ const App = () => {
               <Route path="/admin" element={<Admin />} />
               <Route path="/admin/main" element={<AdminMain />} />
               <Route path="/admin/lvlup" element={<AdminMainLvlup />} />
+              <Route path="/admin/taro" element={<AdminTaro />} />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/admin/secret-door" element={<AdminSecretDoor />} />
