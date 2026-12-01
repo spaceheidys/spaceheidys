@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TaroCell from "./TaroCell";
 import { AnimatePresence, motion } from "framer-motion";
 
 export const TARO_CELLS = 9;
@@ -16,10 +17,7 @@ export default function TaroGrid({ get }: { get: (key: string) => string }) {
           {Array.from({ length: TARO_CELLS }, (_, i) => {
             const img = get(taroCellKey(i));
             return (
-              <button key={i} type="button" aria-label={`TARO square ${i + 1}`}
-                onClick={() => img && setOpen(img)}
-                style={{ ["--o" as string]: opacity }}
-                className="w-[24vmin] h-[24vmin] border [border-color:hsl(var(--foreground)/var(--o))] hover:[border-color:hsl(var(--foreground)/0.6)] transition-colors" />
+              <TaroCell key={i} index={i} opacity={opacity} onClick={() => img && setOpen(img)} />
             );
           })}
         </div>

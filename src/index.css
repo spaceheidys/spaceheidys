@@ -197,3 +197,15 @@ html {
   75%  { top: 100%; left: 0; transform: translate(-50%, -50%); }
   100% { top: 0; left: 0; transform: translate(-50%, -50%); }
 }
+
+@keyframes taro-glitch {
+  0%,100% { transform: translate(0,0); box-shadow: none; }
+  10% { transform: translate(-2px,1px); box-shadow: 2px 0 hsl(var(--foreground)/0.7), -2px 0 hsl(var(--foreground)/0.3); }
+  20% { transform: translate(2px,-1px) skewX(4deg); opacity: .4; }
+  30% { transform: translate(-1px,0); clip-path: inset(10% 0 40% 0); opacity: 1; }
+  40% { transform: translate(1px,2px); clip-path: none; box-shadow: -3px 0 hsl(var(--foreground)/0.6); }
+  55% { transform: translate(0,0); opacity: .2; }
+  65% { transform: translate(3px,0) skewX(-6deg); opacity: 1; clip-path: inset(50% 0 5% 0); }
+  80% { transform: translate(-2px,-1px); clip-path: none; }
+}
+.taro-glitch { animation: taro-glitch 0.4s steps(2) infinite; border-color: hsl(var(--foreground)/0.8) !important; }
