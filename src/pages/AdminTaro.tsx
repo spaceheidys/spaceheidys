@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useSectionContent } from "@/hooks/useSectionContent";
 import AdminTopNav from "@/components/admin/AdminTopNav";
+import TaroGridAdmin from "@/components/admin/TaroGridAdmin";
 import { BgSection } from "@/pages/AdminMainLvlup";
 
 const AdminTaro = () => {
@@ -26,6 +27,7 @@ const AdminTaro = () => {
       <AdminTopNav current="taro" userId={user?.id} />
       <main className="px-3 sm:px-8 py-8 max-w-3xl mx-auto space-y-6">
         <BgSection storageKey="taro_bg" title="TARO Screen (opens after three cards are placed)" get={get} update={update} />
+        <TaroGridAdmin get={get} update={update} />
       </main>
     </div>
   );
