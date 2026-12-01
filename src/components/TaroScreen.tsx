@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { useSectionContent } from "@/hooks/useSectionContent";
+import { Button } from "@/components/ui/button";
 import TaroGrid from "@/components/TaroGrid";
 import { ScreenAudio } from "@/pages/IndexPage/CubeSection";
 
@@ -20,10 +21,10 @@ export default function TaroScreen({ onClose }: { onClose: () => void }) {
         ? <video src={bg} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover" />
         : <img src={bg} alt="TARO background" className="absolute inset-0 w-full h-full object-cover" />)}
       <TaroGrid get={get} />
-      <button onClick={onClose}
-        className="absolute left-5 sm:left-8 top-1/2 -translate-y-1/2 z-10 flex items-center gap-2 text-foreground/60 hover:text-foreground transition-colors font-display text-[10px] tracking-[0.3em] uppercase">
-        <ArrowLeft size={16} strokeWidth={1} /> Back
-      </button>
+      <Button variant="ghost" aria-label="Back from TARO" onClick={onClose}
+        className="absolute left-[max(4px,env(safe-area-inset-left))] md:left-8 top-1/2 -translate-y-1/2 z-10 h-11 min-w-11 px-2 flex items-center gap-2 text-foreground/60 hover:text-foreground transition-colors font-display text-[10px] tracking-[0.3em] uppercase">
+        <ArrowLeft size={18} strokeWidth={1} /><span className="hidden md:inline">Back</span>
+      </Button>
       {audioUrl && <ScreenAudio url={audioUrl} volume={60} muted={muted} onMutedChange={setMuted} />}
     </motion.div>,
     document.body,

@@ -10,3 +10,6 @@
 - [x] Play the configured flip sound when each pinned spread card closes.
 - [x] Organize Site Music into categories with upload, replacement, and track assignment.
 - [x] Verify saved music categories and track changes in the admin.- [x] TARO screen: arrow after three cards placed, admin image + music
+
+- [ ] Adapt TARO grid and hidden screen to phone/tablet with stationary touch hold and clear Back controls.
+- [ ] Verify touch cancellation, image opening, and hidden-screen return on phone/tablet.
