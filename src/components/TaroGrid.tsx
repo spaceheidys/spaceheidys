@@ -10,6 +10,9 @@ export default function TaroGrid({ get }: { get: (key: string) => string }) {
   const raw = Number(get("taro_grid_opacity"));
   const opacity = Number.isFinite(raw) && get("taro_grid_opacity") !== "" ? Math.min(100, Math.max(0, raw)) / 100 : 0.05;
   const [open, setOpen] = useState<string | null>(null);
+  const [fall, setFall] = useState<number | null>(null);
+  const col = fall === null ? 1 : fall % 3;
+  const colX = ["20%", "50%", "80%"][col];
   return (
     <>
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none px-16">
@@ -17,11 +20,26 @@ export default function TaroGrid({ get }: { get: (key: string) => string }) {
           {Array.from({ length: TARO_CELLS }, (_, i) => {
             const img = get(taroCellKey(i));
             return (
-              <TaroCell key={i} index={i} opacity={opacity} onClick={() => img && setOpen(img)} />
+              <TaroCell key={i} index={i} opacity={opacity} onClick={() => img && setOpen(img)} onFall={setFall} />
             );
           })}
         </div>
       </div>
+      <AnimatePresence>
+        {fall !== null && (
+          <motion.div key="secret" className="absolute inset-0 z-30 bg-background overflow-hidden"
+            initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ duration: 1.2, ease: [0.6, 0, 0.3, 1] }}>
+            <motion.div className="absolute w-[24vmin] h-[24vmin]"
+              style={{ left: colX, x: "-50%", y: "-50%" }}
+              initial={{ top: "-30%" }} animate={{ top: "50%" }} transition={{ duration: 1.6, ease: "easeOut" }}>
+              <motion.div className="absolute inset-0 border border-foreground/60" animate={{ y: [0, -10, 0, 10, 0], rotate: [0, 1, 0, -1, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1.6 }} />
+            </motion.div>
+            <button type="button" onClick={() => setFall(null)}
+              className="absolute left-4 top-1/2 -translate-y-1/2 border border-foreground/40 px-3 py-2 text-xs tracking-widest text-foreground hover:bg-foreground hover:text-background">BACK</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {open && (
           <motion.button type="button" aria-label="Close image" onClick={() => setOpen(null)}

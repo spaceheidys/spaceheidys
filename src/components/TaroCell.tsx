@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Outline square that glitches when hovered idle: after 3s, then 3 repeats every 10s (2s each). */
-export default function TaroCell({ index, opacity, onClick }: { index: number; opacity: number; onClick: () => void }) {
+export default function TaroCell({ index, opacity, onClick, onFall }: { index: number; opacity: number; onClick: () => void; onFall: (i: number) => void }) {
   const [glitch, setGlitch] = useState(false);
   const timers = useRef<number[]>([]);
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; setGlitch(false); };
@@ -12,6 +12,7 @@ export default function TaroCell({ index, opacity, onClick }: { index: number; o
       timers.current.push(window.setTimeout(() => setGlitch(true), start));
       timers.current.push(window.setTimeout(() => setGlitch(false), start + 2000));
     }
+    timers.current.push(window.setTimeout(() => onFall(index), 3000 + 3 * 10000 + 2000));
   };
   useEffect(() => clear, []);
   return (
