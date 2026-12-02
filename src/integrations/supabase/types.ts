@@ -28,6 +28,7 @@ export type Database = {
           sort_order: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -64,6 +65,7 @@ export type Database = {
           label: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -92,6 +94,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           icon?: string
           id: number
@@ -126,6 +129,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           is_visible?: boolean
@@ -157,6 +161,7 @@ export type Database = {
           time_of_day: string
           time_of_days: string[]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -202,6 +207,7 @@ export type Database = {
           text_align: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -255,6 +261,7 @@ export type Database = {
           id: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -278,6 +285,7 @@ export type Database = {
           id: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name?: string
@@ -303,6 +311,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           file_name?: string | null
           html_content?: string | null
@@ -330,6 +339,7 @@ export type Database = {
           timer_seconds: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           background_url?: string | null
           id?: string
@@ -364,6 +374,7 @@ export type Database = {
           key: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           display_duration?: number | null
@@ -390,6 +401,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           is_visible?: boolean
@@ -419,6 +431,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           description?: string
           id?: string
@@ -450,9 +463,10 @@ export type Database = {
           sort_order: number
           title: string
           updated_at: string
-          variants: Json
+          variants: NonNullable<Json>
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           category: Database["public"]["Enums"]["shop_category"]
           created_at?: string
@@ -465,7 +479,7 @@ export type Database = {
           sort_order?: number
           title: string
           updated_at?: string
-          variants?: Json
+          variants?: NonNullable<Json>
           visible?: boolean
         }
         Update: {
@@ -480,7 +494,7 @@ export type Database = {
           sort_order?: number
           title?: string
           updated_at?: string
-          variants?: Json
+          variants?: NonNullable<Json>
           visible?: boolean
         }
         Relationships: []
@@ -491,6 +505,7 @@ export type Database = {
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           id?: number
@@ -512,6 +527,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon_url?: string
@@ -542,6 +558,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           icon_url?: string
           id?: string
@@ -572,6 +589,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -599,6 +617,7 @@ export type Database = {
           region: string | null
           visitor_hash: string
         }
+        ComputedFields: never
         Insert: {
           browser?: string | null
           city?: string | null
@@ -643,12 +662,13 @@ export type Database = {
           timer_seconds: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
       get_secret_door_public_settings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           background_url: string
           id: string
@@ -668,8 +688,11 @@ export type Database = {
         }
         Returns: boolean
       }
-      increment_site_visits: { Args: never; Returns: number }
-      reset_site_visits: { Args: never; Returns: number }
+      increment_site_visits: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      reset_site_visits: { Args: Record<PropertyKey, never>; Returns: number }
       set_secret_door_code: { Args: { _new_code: string }; Returns: undefined }
       verify_secret_door_code: { Args: { _code: string }; Returns: boolean }
     }
