@@ -47,9 +47,6 @@ export default function TaroGrid({ get }: { get: (key: string) => string }) {
               <ArrowLeft size={18} /><span className="hidden md:inline text-xs">BACK</span>
             </Button>
           </motion.div>
-            <button type="button" onClick={() => setFall(null)}
-              className="absolute left-4 top-1/2 -translate-y-1/2 border border-foreground/40 px-3 py-2 text-xs tracking-widest text-foreground hover:bg-foreground hover:text-background">BACK</button>
-          </motion.div>
         )}
       </AnimatePresence>
       <AnimatePresence>
