@@ -33,6 +33,7 @@ import SocialSection from "@/components/admin/SocialSection";
 import SoundConfigSection from "@/components/admin/SoundConfigSection";
 import CubeFacesSection from "@/components/admin/CubeFacesSection";
 import { askOptimize } from "@/lib/imageOptimize";
+import ExistingBackgroundOptimizer from "@/components/admin/ExistingBackgroundOptimizer";
 
 const VisitCounterBlock = () => {
   const [count, setCount] = useState<number | null>(null);
@@ -406,7 +407,7 @@ const AdminMain = () => {
 
   const renderActiveBackgrounds = () => (
     <>
-      <div className="flex items-center justify-between mb-4 mt-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4 mt-2">
         <p className="text-xs text-muted-foreground font-display tracking-widest uppercase">
           Active backgrounds — {activeSection} section
           {swapTarget && (
@@ -419,6 +420,7 @@ const AdminMain = () => {
           <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={handleUpload} disabled={uploading} />
         </label>
       </div>
+      <ExistingBackgroundOptimizer key={activeSection} items={sectionItems} disabled={uploading || fetching} onUpdated={fetchBackgrounds} />
       {fetching ? (
         <div className="flex justify-center py-12"><Loader2 className="animate-spin text-muted-foreground" size={20} /></div>
       ) : (

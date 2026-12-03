@@ -1,6 +1,7 @@
 # Project rules
 
 - Active background XHR uploads must call the shared image optimization chooser before starting the upload; the storage upload interceptor does not cover XHR.
+- Existing-background optimization scans original JPEG/PNG bytes largest-first, skips converted/animated media, and writes a new asset before conditionally replacing only its row URL; retain source assets and use Blob uploads to avoid duplicate prompts.
 
 - Mount portfolio lightboxes in a body portal and bound project views to the viewport; scroll only metadata so long content cannot move the preview or its actions off screen.
 
