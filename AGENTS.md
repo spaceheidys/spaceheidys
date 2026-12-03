@@ -1,5 +1,7 @@
 # Project rules
 
+- Active background XHR uploads must call the shared image optimization chooser before starting the upload; the storage upload interceptor does not cover XHR.
+
 - Mount portfolio lightboxes in a body portal and bound project views to the viewport; scroll only metadata so long content cannot move the preview or its actions off screen.
 
 - Password recovery uses Cloud Auth email links and a public reset page; password updates require a recovery session and never bypass admin role checks.

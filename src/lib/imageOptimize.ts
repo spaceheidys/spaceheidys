@@ -71,11 +71,11 @@ export async function optimizeImage(file: File): Promise<File | null> {
 }
 
 /** Ask the user which version to upload. Resolves with the file to use, or null if cancelled. */
-export async function askOptimize(file: File): Promise<File | null> {
+export async function askOptimize(file: File, alwaysPrompt = false): Promise<File | null> {
   if (!OPTIMIZABLE.test(file.type)) return file;
   const optimized = await optimizeImage(file);
   // Nothing to gain — skip the dialog
-  if (!optimized || optimized.size >= file.size * 0.95) return file;
+  if (!optimized || (!alwaysPrompt && optimized.size >= file.size * 0.95)) return file;
 
   const choice = await new Promise<"optimized" | "original" | "cancel">((resolve) => {
     setPrompt({ file, optimized, resolve });

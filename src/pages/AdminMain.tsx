@@ -32,6 +32,7 @@ import Main2Section from "@/components/admin/Main2Section";
 import SocialSection from "@/components/admin/SocialSection";
 import SoundConfigSection from "@/components/admin/SoundConfigSection";
 import CubeFacesSection from "@/components/admin/CubeFacesSection";
+import { askOptimize } from "@/lib/imageOptimize";
 
 const VisitCounterBlock = () => {
   const [count, setCount] = useState<number | null>(null);
@@ -278,8 +279,11 @@ const AdminMain = () => {
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    await uploadToSection(file, activeSection);
+    const section = activeSection;
     if (fileRef.current) fileRef.current.value = "";
+    const chosen = await askOptimize(file, true);
+    if (!chosen) return;
+    await uploadToSection(chosen, section);
   };
 
   const handleLibraryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
