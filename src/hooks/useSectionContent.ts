@@ -21,6 +21,11 @@ export function useSectionContent() {
   };
 
   useEffect(() => { fetch(); }, []);
+  useEffect(() => {
+    const onUpdated = () => { fetch(); };
+    window.addEventListener("admin-images-updated", onUpdated);
+    return () => window.removeEventListener("admin-images-updated", onUpdated);
+  }, []);
 
   const get = (key: string) => items.find((i) => i.key === key)?.content ?? "";
 

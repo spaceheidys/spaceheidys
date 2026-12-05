@@ -85,10 +85,10 @@ export async function loadImageInventory(scope: ImageScope, keys?: string[], row
       if (table === "social_links" && row.link_type !== (scope === "main" ? "social" : "share")) continue;
       const fields = FIELDS[table];
       const urls = new Set(fields.flatMap((field) => collectImageReferences(row[field], import.meta.env.VITE_SUPABASE_URL)));
-      const group = table === "section_content" ? key.replaceAll("_", " ")
+      const group = table === "section_content" ? key.replace(/_/g, " ")
         : table === "page_backgrounds" ? `${row.section} backgrounds`
         : table === "portfolio_items" ? `${row.section}${row.subsection ? ` / ${row.subsection}` : ""}`
-        : table.replaceAll("_", " ");
+        : table.replace(/_/g, " ");
       for (const [index, url] of [...urls].entries()) targets.push({
         id: `${table}:${row.id}:${index}`, table, rowId: row.id, fields, url, group,
         label: String(row.title || row.name || row.label || row.file_name || key || `${group} ${row.id}`),
@@ -135,7 +135,7 @@ export async function saveOptimizedImage(target: ImageTarget, file: File) {
       patch.file_name = String(row.file_name || file.name).replace(/\.[^.]+$/, ".webp");
     }
     if (typeof row.updated_at === "string") patch.updated_at = new Date().toISOString();
-    let query = supabase.from(target.table).update(patch).eq("id", target.rowId);
+    let query = (supabase.from(target.table) as any).update(patch).eq("id", target.rowId);
     if (typeof row.updated_at === "string") query = query.eq("updated_at", row.updated_at);
     else query = query.eq(target.fields[0], target.url);
     const { data: saved, error } = await query.select("id").maybeSingle();

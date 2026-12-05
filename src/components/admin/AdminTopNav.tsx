@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { ReactNode } from "react";
 import NotesButton from "./NotesButton";
+import ExistingImageOptimizer from "./ExistingImageOptimizer";
+import type { ImageScope } from "@/lib/adminImageInventory";
 
 export type AdminPageKey = "main" | "lvlup" | "taro" | "portfolio" | "secret-door" | "seo" | "shop" | "visits";
 
@@ -32,6 +34,7 @@ const AdminTopNav = ({ current, userId, rightExtra }: Props) => {
           {userId && <NotesButton userId={userId} />}
         </div>
         <div className="flex items-center gap-2 sm:gap-4 flex-wrap justify-end">
+          {current !== "visits" && <ExistingImageOptimizer key={current} scope={current as ImageScope} />}
           {rightExtra}
           <button
             onClick={() => navigate("/")}

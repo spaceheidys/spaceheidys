@@ -1,8 +1,8 @@
 # Tasks
 
-- [ ] Add existing-image optimization access across all admin image sections.
-- [ ] Preserve image assignments, private storage, and grouped metadata during optimization.
-- [ ] Verify LVLUP, TARO, portfolio, and shared admin optimization.
+- [x] Add existing-image optimization access across all admin image sections.
+- [x] Preserve image assignments, private storage, and grouped metadata during optimization.
+- [x] Verify LVLUP, TARO, portfolio, and shared admin optimization.
 
 - [x] Keep long project titles and descriptions inside the project window.
 - [x] Fit the project preview and controls on one screen without page scrolling.
