@@ -3,11 +3,12 @@ import { Loader2, ScanSearch, WandSparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { askOptimize, formatBytes } from "@/lib/imageOptimize";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { askOptimize, formatBytes, optimizeImage } from "@/lib/imageOptimize";
 import { DEFAULT_BACKGROUND_MIN_KB, isHeavyUnoptimizedImage, largestBackgroundsFirst } from "@/lib/backgroundOptimization";
 import { loadImageInventory, readUploadedImage, saveOptimizedImage, type ImageScope, type ImageTarget } from "@/lib/adminImageInventory";
 
-type Candidate = ImageTarget & { file: File; previewUrl: string };
+type Candidate = ImageTarget & { file: File; previewUrl: string; pending?: File };
 
 export default function ExistingImageOptimizer({ scope, label = "Optimize images" }: { scope: ImageScope; label?: string }) {
   const [open, setOpen] = useState(false);
@@ -16,6 +17,7 @@ export default function ExistingImageOptimizer({ scope, label = "Optimize images
   const [scanned, setScanned] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
+  const [confirmClose, setConfirmClose] = useState(false);
   const controller = useRef<AbortController | null>(null);
 
   const clearCandidates = () => {
@@ -84,6 +86,44 @@ export default function ExistingImageOptimizer({ scope, label = "Optimize images
     }
   };
 
+  const pendingCount = candidates.filter((c) => c.pending).length;
+
+  const optimizeAll = async () => {
+    setBusy("all");
+    const list = candidates.filter((c) => !c.pending);
+    setProgress({ done: 0, total: list.length });
+    for (const [i, item] of list.entries()) {
+      try {
+        const out = await optimizeImage(item.file);
+        if (out && out.size < item.file.size) {
+          setCandidates((prev) => prev.map((c) => (c.id === item.id ? { ...c, pending: out } : c)));
+        }
+      } catch { /* skip */ }
+      setProgress({ done: i + 1, total: list.length });
+    }
+    setBusy(null);
+  };
+
+  const closeNow = () => { controller.current?.abort(); setConfirmClose(false); setOpen(false); setCandidates((prev) => prev.map((c) => ({ ...c, pending: undefined }))); };
+
+  const saveAllAndClose = async () => {
+    setBusy("save");
+    let ok = 0, fail = 0;
+    for (const item of candidates.filter((c) => c.pending)) {
+      try { await saveOptimizedImage(item, item.pending!); ok++; URL.revokeObjectURL(item.previewUrl); setCandidates((prev) => prev.filter((c) => c.id !== item.id)); }
+      catch { fail++; }
+    }
+    setBusy(null);
+    if (ok) { toast.success(`Saved ${ok} optimized images`); window.dispatchEvent(new CustomEvent("admin-images-updated", { detail: { scope } })); }
+    if (fail) toast.error(`${fail} images failed — originals unchanged`);
+    closeNow();
+  };
+
+  const requestClose = () => {
+    if (busy) return;
+    if (pendingCount) setConfirmClose(true); else closeNow();
+  };
+
   return (
     <>
       <button
@@ -94,7 +134,7 @@ export default function ExistingImageOptimizer({ scope, label = "Optimize images
         <WandSparkles size={11} />
         {label}
       </button>
-      <Dialog open={open} onOpenChange={(next) => { if (!next && !busy) { controller.current?.abort(); setOpen(false); } }}>
+      <Dialog open={open} onOpenChange={(next) => { if (!next) requestClose(); }}>
         <DialogContent className="max-w-lg max-h-[80vh] flex flex-col">
           <DialogHeader>
             <DialogTitle className="font-display text-xs tracking-[0.25em] uppercase">Optimize existing images</DialogTitle>
@@ -125,16 +165,39 @@ export default function ExistingImageOptimizer({ scope, label = "Optimize images
                 <img src={item.previewUrl} alt={item.label} className="h-12 w-20 shrink-0 object-cover bg-muted/20" />
                 <div className="min-w-0 flex-1 text-xs">
                   <p className="truncate">{item.label}</p>
-                  <p className="text-muted-foreground truncate">{item.group} · {formatBytes(item.file.size)}</p>
+                  <p className="text-muted-foreground truncate">{item.group} · {formatBytes(item.file.size)}{item.pending ? ` → ${formatBytes(item.pending.size)} (not saved)` : ""}</p>
                 </div>
-                <Button variant="outline" size="sm" disabled={!!busy} onClick={() => optimize(item)} aria-label={`Optimize ${item.label}`}>
+                <Button variant="outline" size="sm" disabled={!!busy || !!item.pending} onClick={() => optimize(item)} aria-label={`Optimize ${item.label}`}>
                   {busy === item.id ? <Loader2 className="animate-spin" /> : <WandSparkles />} Optimize
                 </Button>
               </div>
             ))}
           </div>
+          {candidates.length > 0 && (
+            <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
+              <span className="text-xs text-muted-foreground">{pendingCount ? `${pendingCount} ready to save` : `${candidates.length} images`}</span>
+              <Button size="sm" disabled={!!busy || pendingCount === candidates.length} onClick={optimizeAll}>
+                {busy === "all" ? <Loader2 className="animate-spin" /> : <WandSparkles />}
+                {busy === "all" ? `${progress.done}/${progress.total}` : "Optimize all"}
+              </Button>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
+      <AlertDialog open={confirmClose} onOpenChange={setConfirmClose}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Save optimized images?</AlertDialogTitle>
+            <AlertDialogDescription>{pendingCount} images are optimized but not saved yet. Originals stay in storage.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={closeNow} disabled={busy === "save"}>No</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); saveAllAndClose(); }} disabled={busy === "save"}>
+              {busy === "save" ? <Loader2 className="animate-spin" /> : null} Yes, save
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
