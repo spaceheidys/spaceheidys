@@ -1451,6 +1451,12 @@ const Admin = () => {
                           onProjectDateChange={(date) => handleProjectDateChange(item.id, date)}
                           is_visible={(item as any).is_visible !== false}
                           onVisibilityChange={(visible) => handleVisibilityChange(item.id, visible)}
+                          allow_rotate={(item as any).allow_rotate === true}
+                          onAllowRotateChange={activeSection === "gallery" ? async (v) => {
+                            setItems(prev => prev.map(i => i.id === item.id ? ({ ...i, allow_rotate: v } as any) : i));
+                            const { error } = await supabase.from("portfolio_items").update({ allow_rotate: v } as any).eq("id", item.id);
+                            if (error) toast.error("Save failed"); else toast.success(v ? "Rotate ON" : "Rotate OFF");
+                          } : undefined}
                           onImageReplace={async (newUrl) => {
                             const { error } = await supabase.from("portfolio_items").update({ image_url: newUrl }).eq("id", item.id);
                             if (!error) {

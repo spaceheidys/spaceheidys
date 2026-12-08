@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useGallerySubs } from "@/hooks/useGallerySubs";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUp, X, ChevronLeft, ChevronRight, Heart, Copy } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCw, ArrowUp, X, ChevronLeft, ChevronRight, Heart, Copy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useSocialLinks, buildShareUrl } from "@/hooks/useSocialLinks";
@@ -22,11 +22,13 @@ interface GalleryItem {
   group_id: string | null;
   tags: string[];
   project_date: string;
+  allow_rotate: boolean;
 }
 
 interface GroupImageEntry {
   url: string;
   notes: string;
+  allowRotate?: boolean;
 }
 
 interface GalleryEntry {
@@ -39,6 +41,7 @@ interface GalleryEntry {
   groupImages?: GroupImageEntry[];
   tags?: string[];
   project_date?: string;
+  allowRotate?: boolean;
 }
 
 const SWIPE_THRESHOLD = 50;
@@ -121,6 +124,11 @@ const Gallery = () => {
   const groupScrollRef = useRef<HTMLDivElement | null>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [zoomedImg, setZoomedImg] = useState<string | null>(null);
+  const [zoomAllowRotate, setZoomAllowRotate] = useState(false);
+  const [rotation, setRotation] = useState(0);
+  const [zoomRotation, setZoomRotation] = useState(0);
+  useEffect(() => { setRotation(0); }, [selectedEntry?.id]);
+  useEffect(() => { setZoomRotation(0); }, [zoomedImg]);
   const [groupPage, setGroupPage] = useState(0);
   const [isDesktopLB, setIsDesktopLB] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.matchMedia("(min-width: 640px)").matches : true
@@ -194,7 +202,7 @@ const Gallery = () => {
     const fetch = async () => {
       const { data } = await supabase
         .from("portfolio_items")
-        .select("id, title, description, notes, image_url, subsection, group_id, tags, project_date")
+        .select("id, title, description, notes, image_url, subsection, group_id, tags, project_date, allow_rotate")
         .eq("section", "gallery")
         .eq("is_visible", true as any)
         .order("sort_order", { ascending: true });
@@ -211,6 +219,7 @@ const Gallery = () => {
             group_id: d.group_id || null,
             tags: Array.isArray(d.tags) ? d.tags : [],
             project_date: d.project_date || "",
+            allow_rotate: d.allow_rotate === true,
           }))
         );
       }
@@ -239,7 +248,7 @@ const Gallery = () => {
           description: item.description,
           image_url: item.image_url,
           subsection: item.subsection,
-          groupImages: groupItems.map((g) => ({ url: g.image_url, notes: g.notes })).filter((g) => g.url),
+          groupImages: groupItems.map((g) => ({ url: g.image_url, notes: g.notes, allowRotate: g.allow_rotate })).filter((g) => g.url),
           tags: item.tags,
           project_date: item.project_date,
         });
@@ -253,6 +262,7 @@ const Gallery = () => {
           subsection: item.subsection,
           tags: item.tags,
           project_date: item.project_date,
+          allowRotate: item.allow_rotate,
         });
       }
     }
@@ -487,7 +497,7 @@ const Gallery = () => {
                       <div key={idx} className="flex flex-col gap-1.5">
                         <button
                           type="button"
-                          onClick={(e) => { e.stopPropagation(); setZoomedImg(img.url); }}
+                          onClick={(e) => { e.stopPropagation(); setZoomAllowRotate(!!img.allowRotate); setZoomedImg(img.url); }}
                           className="group relative overflow-hidden rounded-md bg-white/5"
                           aria-label={`Open ${selectedEntry.title} ${idx + 1} at full size`}
                         >
@@ -560,7 +570,8 @@ const Gallery = () => {
                   <img
                     src={selectedEntry.image_url}
                     alt={selectedEntry.title}
-                    className="max-w-[80vw] sm:max-w-[75vw] max-h-[80vh] object-contain rounded-md cursor-pointer"
+                    className="max-w-[80vw] sm:max-w-[75vw] max-h-[80vh] object-contain rounded-md cursor-pointer transition-transform duration-500"
+                    style={selectedEntry.allowRotate && rotation % 180 !== 0 ? { transform: `rotate(${rotation}deg)`, maxWidth: "75vh", maxHeight: "75vw" } : selectedEntry.allowRotate ? { transform: `rotate(${rotation}deg)` } : undefined}
                     onClick={() => setSelectedEntry(null)}
                     onContextMenu={(e) => e.preventDefault()}
                   />
@@ -582,6 +593,19 @@ const Gallery = () => {
                   <div className="flex items-center justify-center gap-3 pt-2 flex-shrink-0">
                     {shareVisible && <ShareBar shareUrl={shareUrl} title={selectedEntry.title} compact />}
                     <div className="w-[1px] h-4 bg-white/10" />
+                    {selectedEntry.allowRotate && (
+                      <>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); setRotation((r) => r + 90); }}
+                          className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 transition-colors duration-200"
+                          aria-label="Rotate 90 degrees"
+                          title="Rotate 90°"
+                        >
+                          <RotateCw className="w-3.5 h-3.5" />
+                        </button>
+                        <div className="w-[1px] h-4 bg-white/10" />
+                      </>
+                    )}
                     <button
                       onClick={(e) => { e.stopPropagation(); toggle(selectedEntry.id); }}
                       className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 transition-colors duration-200"
@@ -619,10 +643,20 @@ const Gallery = () => {
             <img
               src={zoomedImg}
               alt="Full size"
-              className="max-w-none"
+              className={zoomAllowRotate ? "max-w-[90vw] max-h-[90vh] object-contain transition-transform duration-500" : "max-w-none"}
+              style={zoomAllowRotate ? { transform: `rotate(${zoomRotation}deg)`, ...(zoomRotation % 180 !== 0 ? { maxWidth: "90vh", maxHeight: "90vw" } : {}) } : undefined}
               onClick={(e) => { e.stopPropagation(); setZoomedImg(null); }}
               onContextMenu={(e) => e.preventDefault()}
             />
+            {zoomAllowRotate && (
+              <button
+                onClick={(e) => { e.stopPropagation(); setZoomRotation((r) => r + 90); }}
+                className="fixed bottom-6 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20 transition-colors cursor-pointer"
+                aria-label="Rotate 90 degrees"
+              >
+                <RotateCw className="w-4 h-4" />
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

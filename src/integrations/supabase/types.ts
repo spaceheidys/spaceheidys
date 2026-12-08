@@ -186,6 +186,7 @@ export type Database = {
       }
       portfolio_items: {
         Row: {
+          allow_rotate: boolean
           created_at: string
           created_by: string | null
           description: string
@@ -209,6 +210,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          allow_rotate?: boolean
           created_at?: string
           created_by?: string | null
           description?: string
@@ -231,6 +233,7 @@ export type Database = {
           title?: string
         }
         Update: {
+          allow_rotate?: boolean
           created_at?: string
           created_by?: string | null
           description?: string

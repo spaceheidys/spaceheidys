@@ -1,6 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, RotateCw } from "lucide-react";
 import { Trash2, Move, ZoomIn, ZoomOut, AlignLeft, AlignCenter, AlignRight, Link, Check, X, Edit2, Upload, Loader2, FolderInput } from "lucide-react";
 import { useRef, useState, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -30,6 +30,8 @@ interface SortableImageCardProps {
   groupImages?: string[];
   showProjectUrl?: boolean;
   is_visible?: boolean;
+  allow_rotate?: boolean;
+  onAllowRotateChange?: (v: boolean) => void;
   onDelete: () => void;
   onPositionChange: (x: number, y: number) => void;
   onZoomChange: (zoom: number) => void;
@@ -80,6 +82,8 @@ const SortableImageCard = ({
   groupImages,
   showProjectUrl,
   is_visible = true,
+  allow_rotate = false,
+  onAllowRotateChange,
   onDelete,
   onPositionChange,
   onZoomChange,
@@ -277,6 +281,17 @@ const SortableImageCard = ({
       >
         {is_visible ? <Eye size={14} className="text-foreground/70" /> : <EyeOff size={14} className="text-destructive/70" />}
       </div>
+
+      {/* Rotate toggle (gallery only) */}
+      {onAllowRotateChange && (
+        <div
+          onClick={(e) => { e.stopPropagation(); onAllowRotateChange(!allow_rotate); }}
+          className={`absolute top-[144px] right-1 z-10 p-1 rounded transition-opacity cursor-pointer ${allow_rotate ? "bg-primary text-primary-foreground opacity-100" : "bg-black/50 text-foreground/50 opacity-0 group-hover:opacity-100 hover:bg-black/70"}`}
+          title={allow_rotate ? "Rotate: ON (click to turn off)" : "Rotate: OFF (click to turn on)"}
+        >
+          <RotateCw size={14} />
+        </div>
+      )}
 
       {/* Move to Group Button */}
       {onMoveToGroup && (

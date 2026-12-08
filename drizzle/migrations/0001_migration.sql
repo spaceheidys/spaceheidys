@@ -1,0 +1,1 @@
+ALTER TABLE public.portfolio_items ADD COLUMN IF NOT EXISTS allow_rotate boolean NOT NULL DEFAULT false;
