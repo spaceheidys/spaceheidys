@@ -1,3 +1,4 @@
+import RotatableIllustration from "@/components/RotatableIllustration";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useGallerySubs } from "@/hooks/useGallerySubs";
 import { useNavigate } from "react-router-dom";
@@ -248,6 +249,7 @@ const Gallery = () => {
           description: item.description,
           image_url: item.image_url,
           subsection: item.subsection,
+          allowRotate: item.allow_rotate,
           groupImages: groupItems.map((g) => ({ url: g.image_url, notes: g.notes, allowRotate: g.allow_rotate })).filter((g) => g.url),
           tags: item.tags,
           project_date: item.project_date,
@@ -495,6 +497,10 @@ const Gallery = () => {
                       : selectedEntry.groupImages!
                     ).map((img, idx) => (
                       <div key={idx} className="flex flex-col gap-1.5">
+                        {img.allowRotate ? (
+                          <RotatableIllustration key={img.url} src={img.url} alt={`${selectedEntry.title} ${idx + 1}`} compact
+                            onOpen={() => { setZoomAllowRotate(true); setZoomedImg(img.url); }} />
+                        ) : (
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setZoomAllowRotate(!!img.allowRotate); setZoomedImg(img.url); }}
@@ -508,6 +514,7 @@ const Gallery = () => {
                             onContextMenu={(e) => e.preventDefault()}
                           />
                         </button>
+                        )}
                         {img.notes && (
                           <p className="text-[10px] sm:text-[11px] text-white/60 font-display tracking-wide leading-relaxed px-1">
                             {img.notes}
@@ -567,6 +574,9 @@ const Gallery = () => {
                 </>
               ) : (
                 <div className="flex flex-col items-center gap-2 min-h-0 flex-1">
+                  {selectedEntry.allowRotate ? (
+                    <RotatableIllustration key={selectedEntry.id} src={selectedEntry.image_url} alt={selectedEntry.title} />
+                  ) : (
                   <img
                     src={selectedEntry.image_url}
                     alt={selectedEntry.title}
@@ -575,6 +585,7 @@ const Gallery = () => {
                     onClick={() => setSelectedEntry(null)}
                     onContextMenu={(e) => e.preventDefault()}
                   />
+                  )}
                   {selectedEntry.description && (
                     <p className="text-[11px] sm:text-xs text-white/60 font-display tracking-wide leading-relaxed max-w-[75vw] px-2 text-center">
                       {selectedEntry.description}
@@ -593,19 +604,7 @@ const Gallery = () => {
                   <div className="flex items-center justify-center gap-3 pt-2 flex-shrink-0">
                     {shareVisible && <ShareBar shareUrl={shareUrl} title={selectedEntry.title} compact />}
                     <div className="w-[1px] h-4 bg-white/10" />
-                    {selectedEntry.allowRotate && (
-                      <>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); setRotation((r) => r + 90); }}
-                          className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 transition-colors duration-200"
-                          aria-label="Rotate 90 degrees"
-                          title="Rotate 90°"
-                        >
-                          <RotateCw className="w-3.5 h-3.5" />
-                        </button>
-                        <div className="w-[1px] h-4 bg-white/10" />
-                      </>
-                    )}
+
                     <button
                       onClick={(e) => { e.stopPropagation(); toggle(selectedEntry.id); }}
                       className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white/60 hover:text-white hover:bg-white/20 transition-colors duration-200"

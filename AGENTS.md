@@ -16,3 +16,5 @@
 - Store the categorized audio library in section content, retaining existing audio keys for playback assignments; organizing tracks must not change the site's active sounds.- TARO screen reuses the LVLUP BgSection/ScreenAudio with section_content keys prefixed taro_bg; it opens only from a full card spread.
 
 - TARO uses one viewport-bounded grid geometry for visible slots and hidden-screen landing columns; pointer-based stationary touch holds mirror mouse idle, and overlays cancel slot timers to avoid unintended navigation.
+
+- Preserve per-image rotation flags when grouping portfolio entries; share RotatableIllustration for inline rotation controls so enabled images remain independently rotatable on both gallery views.

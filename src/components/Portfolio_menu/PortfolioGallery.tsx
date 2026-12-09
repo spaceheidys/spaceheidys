@@ -1,3 +1,4 @@
+import RotatableIllustration from "@/components/RotatableIllustration";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -29,6 +30,8 @@ interface PortfolioItem {
   tags?: string[];
   project_date?: string;
   doc_md?: string | null;
+  allowRotate?: boolean;
+  rotateImageUrls?: string[];
 }
 
 /** A display entry: either a single image or a group (first image as thumbnail, all URLs stored) */
@@ -42,6 +45,8 @@ interface GalleryEntry {
   tags?: string[];
   project_date?: string;
   doc_md?: string | null;
+  allowRotate?: boolean;
+  rotateImageUrls?: string[];
 }
 
 const makeItems = (count: number): PortfolioItem[] =>
@@ -244,7 +249,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
         }
         const { data } = await (supabase
           .from("portfolio_items")
-          .select("id, title, image_url, sort_order, group_id, project_url, description, tags, project_date, doc_md, section")
+          .select("id, title, image_url, sort_order, group_id, project_url, description, tags, project_date, doc_md, section, allow_rotate")
           .in("id", favIds)
           .eq("is_visible", true as any)
           .order("sort_order", { ascending: true }) as any);
@@ -260,6 +265,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
               tags: d.tags || [],
               project_date: d.project_date || "",
             doc_md: d.doc_md || null,
+            allowRotate: d.allow_rotate === true,
             }))
           );
         } else {
@@ -270,7 +276,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
 
       let query = (supabase
         .from("portfolio_items")
-        .select("id, title, image_url, sort_order, group_id, project_url, description, tags, project_date, doc_md")
+        .select("id, title, image_url, sort_order, group_id, project_url, description, tags, project_date, doc_md, allow_rotate")
         .eq("section", sectionKey)
         .eq("is_visible", true as any)
         .order("sort_order", { ascending: true }) as any);
@@ -292,6 +298,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
             tags: d.tags || [],
             project_date: d.project_date || "",
             doc_md: d.doc_md || null,
+            allowRotate: d.allow_rotate === true,
           }))
         );
       } else {
@@ -326,6 +333,8 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
           tags: item.tags,
           project_date: item.project_date,
           doc_md: item.doc_md,
+          allowRotate: item.allowRotate,
+          rotateImageUrls: rawItems.filter(i => i.group_id === item.group_id && i.allowRotate).flatMap(i => i.image_url ? [i.image_url] : []),
         });
       } else {
         result.push({
@@ -337,6 +346,8 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
           tags: item.tags,
           project_date: item.project_date,
           doc_md: item.doc_md,
+          allowRotate: item.allowRotate,
+          rotateImageUrls: rawItems.filter(i => i.group_id === item.group_id && i.allowRotate).flatMap(i => i.image_url ? [i.image_url] : []),
         });
       }
     }
@@ -723,6 +734,10 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
                         )
                       : selectedEntry.groupImages!
                     ).map((url, idx) => (
+                      selectedEntry.rotateImageUrls?.includes(url) ? (
+                        <RotatableIllustration key={url} src={url} alt={`${selectedEntry.label} ${idx + 1}`} compact
+                          onOpen={() => setZoomedImg(url)} />
+                      ) : (
                       <button
                         key={idx}
                         type="button"
@@ -737,6 +752,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
                           onContextMenu={(e) => e.preventDefault()}
                         />
                       </button>
+                      )
                     ))}
                   </div>
                 </div>
@@ -787,6 +803,9 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
               /* ── SINGLE IMAGE view ── */
               ) : (
                 <div className="flex flex-col items-center gap-2 min-h-0 flex-1">
+                  {selectedEntry.allowRotate && selectedEntry.image_url ? (
+                    <RotatableIllustration key={selectedEntry.id} src={selectedEntry.image_url} alt={selectedEntry.label} />
+                  ) : (
                   <img
                     src={selectedEntry.image_url}
                     alt={selectedEntry.label}
@@ -794,6 +813,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
                     onClick={() => setSelectedEntry(null)}
                     onContextMenu={(e) => e.preventDefault()}
                   />
+                  )}
                   {/* Bottom bar: share + heart + close */}
                   <div className="flex flex-col items-center justify-center gap-2 pt-2 flex-shrink-0">
                     {selectedEntry.label && (
@@ -838,6 +858,9 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
             transition={{ duration: 0.2 }}
             onClick={() => setZoomedImg(null)}
           >
+            {selectedEntry?.rotateImageUrls?.includes(zoomedImg) ? (
+              <RotatableIllustration key={zoomedImg} src={zoomedImg} alt="Full size" />
+            ) : (
             <img
               src={zoomedImg}
               alt="Full size"
@@ -845,6 +868,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
               onClick={(e) => { e.stopPropagation(); setZoomedImg(null); }}
               onContextMenu={(e) => e.preventDefault()}
             />
+            )}
           </motion.div>
         )}
       </AnimatePresence>, document.body)}
