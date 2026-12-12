@@ -54,6 +54,7 @@ const Main2Section = ({ get, update }: Main2SectionProps) => {
   const [wisdomText, setWisdomText] = useState("");
   const [wisdomOne, setWisdomOne] = useState("");
   const [wisdomTwo, setWisdomTwo] = useState("");
+  const [wisdomThree, setWisdomThree] = useState("");
   const [spreadOn, setSpreadOn] = useState(true);
   const [savingSpread, setSavingSpread] = useState(false);
   const [frontImage, setFrontImage] = useState("");
@@ -133,6 +134,7 @@ const Main2Section = ({ get, update }: Main2SectionProps) => {
     setWisdomText(get("cards_wisdom"));
     setWisdomOne(get("cards_wisdom_one"));
     setWisdomTwo(get("cards_wisdom_two"));
+    setWisdomThree(get("cards_wisdom_three"));
     setFrontImage(get("card_front_image"));
     try {
       const parsed = JSON.parse(get("card_front_images") || "[]");
@@ -175,6 +177,7 @@ const Main2Section = ({ get, update }: Main2SectionProps) => {
     await update("cards_wisdom", wisdomText);
     await update("cards_wisdom_one", wisdomOne);
     await update("cards_wisdom_two", wisdomTwo);
+    await update("cards_wisdom_three", wisdomThree);
     toast.success("Saved");
   };
 
@@ -488,7 +491,7 @@ const Main2Section = ({ get, update }: Main2SectionProps) => {
             </button>
           )}
         </div>
-        {([["1/3 card on table", wisdomOne, setWisdomOne, "Lay three upon the table"], ["2/3 cards on table", wisdomTwo, setWisdomTwo, "In stillness, the path reveals itself"]] as const).map(([label, value, set, ph]) => (
+        {([["1/3 card on table", wisdomOne, setWisdomOne, "Lay three upon the table"], ["2/3 cards on table", wisdomTwo, setWisdomTwo, "In stillness, the path reveals itself"], ["3/3 cards on table", wisdomThree, setWisdomThree, "Three have spoken. The path opens to the right"]] as const).map(([label, value, set, ph]) => (
           <div key={label} className="flex flex-col gap-1">
             <span className="text-[10px] text-muted-foreground font-display tracking-widest uppercase">{label}</span>
             <input type="text" value={value} onChange={(e) => set(e.target.value)} placeholder={ph}

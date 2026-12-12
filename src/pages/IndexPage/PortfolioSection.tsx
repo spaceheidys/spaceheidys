@@ -7,6 +7,7 @@ import taroEyeImg from "@/assets/Taro_backside_eye.png";
 import PortfolioCardSpread from "@/components/PortfolioCardSpread";
 import PortfolioCard from "@/components/PortfolioCard";
 import { cardSpreadEnabled } from "@/lib/cardSpreadSettings";
+import { spreadStageFor, spreadStageTextFor } from "@/lib/cardSpread";
 import PolygonBackground from "@/components/PolygonBackground";
 import PortfolioMenu from "@/components/Portfolio_menu/PortfolioMenu";
 import type { PortfolioMenuKey } from "@/components/Portfolio_menu/PortfolioMenu";
@@ -73,12 +74,8 @@ const PortfolioSection = forwardRef<HTMLDivElement, PortfolioSectionProps>(
       window.addEventListener("card-spread-count", onCount);
       return () => window.removeEventListener("card-spread-count", onCount);
     }, []);
-    const spreadStage = spreadEnabled && spreadCount >= 1 && spreadCount <= 2 ? spreadCount : 0;
-    const spreadStageText = spreadStage === 1
-      ? getContent("cards_wisdom_one") || "Lay three upon the table"
-      : spreadStage === 2
-        ? getContent("cards_wisdom_two") || "In stillness, the path reveals itself"
-        : "";
+    const spreadStage = spreadStageFor(spreadCount, spreadEnabled);
+    const spreadStageText = spreadStageTextFor(spreadStage, getContent);
     const handleBack = () => {
       onSelectPortfolio(null);
       onSelectGallerySub(null);
