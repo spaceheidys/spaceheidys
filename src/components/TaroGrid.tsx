@@ -43,7 +43,7 @@ export default function TaroGrid({ get }: { get: (key: string) => string }) {
               </div>
             </div>
             <Button type="button" variant="ghost" aria-label="Back to TARO" onClick={() => setFall(null)}
-              className="absolute left-[max(4px,env(safe-area-inset-left))] sm:left-4 top-1/2 -translate-y-1/2 h-11 min-w-11 px-2 text-foreground/70 hover:text-foreground">
+              className="absolute left-[max(4px,env(safe-area-inset-left))] sm:left-4 top-1/2 -translate-y-1/2 h-11 min-w-11 px-2 text-foreground/70 hover:bg-background hover:text-foreground">
               <ArrowLeft size={18} /><span className="hidden md:inline text-xs">BACK</span>
             </Button>
           </motion.div>
