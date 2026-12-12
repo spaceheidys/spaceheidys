@@ -209,3 +209,14 @@ html {
   80% { transform: translate(-2px,-1px); clip-path: none; }
 }
 .taro-glitch { animation: taro-glitch 0.4s steps(2) infinite; border-color: hsl(var(--foreground)/0.8) !important; }
+
+@keyframes wisdom-glitch {
+  0% { transform: translate(0); clip-path: inset(0 0 0 0); text-shadow: 2px 0 hsl(0 0% 100% / .5), -2px 0 hsl(0 0% 100% / .3); }
+  15% { transform: translate(-3px, 1px); clip-path: inset(20% 0 40% 0); }
+  30% { transform: translate(3px, -1px); clip-path: inset(60% 0 5% 0); }
+  45% { transform: translate(-2px, 0); clip-path: inset(10% 0 70% 0); }
+  60% { transform: translate(2px, 1px); clip-path: inset(0 0 0 0); }
+  100% { transform: translate(0); clip-path: inset(0 0 0 0); text-shadow: none; }
+}
+.wisdom-glitch { animation: wisdom-glitch 0.6s steps(2, end) 1; }
+@media (prefers-reduced-motion: reduce) { .wisdom-glitch { animation: none; } }

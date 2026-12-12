@@ -52,6 +52,8 @@ function SortableFrontCard({ id, children }: { id: string; children: (handle: { 
 
 const Main2Section = ({ get, update }: Main2SectionProps) => {
   const [wisdomText, setWisdomText] = useState("");
+  const [wisdomOne, setWisdomOne] = useState("");
+  const [wisdomTwo, setWisdomTwo] = useState("");
   const [spreadOn, setSpreadOn] = useState(true);
   const [savingSpread, setSavingSpread] = useState(false);
   const [frontImage, setFrontImage] = useState("");
@@ -129,6 +131,8 @@ const Main2Section = ({ get, update }: Main2SectionProps) => {
   useEffect(() => {
     setSpreadOn(cardSpreadEnabled(get("card_spread_enabled")));
     setWisdomText(get("cards_wisdom"));
+    setWisdomOne(get("cards_wisdom_one"));
+    setWisdomTwo(get("cards_wisdom_two"));
     setFrontImage(get("card_front_image"));
     try {
       const parsed = JSON.parse(get("card_front_images") || "[]");
@@ -169,6 +173,8 @@ const Main2Section = ({ get, update }: Main2SectionProps) => {
 
   const handleSave = async () => {
     await update("cards_wisdom", wisdomText);
+    await update("cards_wisdom_one", wisdomOne);
+    await update("cards_wisdom_two", wisdomTwo);
     toast.success("Saved");
   };
 
@@ -482,6 +488,13 @@ const Main2Section = ({ get, update }: Main2SectionProps) => {
             </button>
           )}
         </div>
+        {([["1/3 card on table", wisdomOne, setWisdomOne, "Lay three upon the table"], ["2/3 cards on table", wisdomTwo, setWisdomTwo, "In stillness, the path reveals itself"]] as const).map(([label, value, set, ph]) => (
+          <div key={label} className="flex flex-col gap-1">
+            <span className="text-[10px] text-muted-foreground font-display tracking-widest uppercase">{label}</span>
+            <input type="text" value={value} onChange={(e) => set(e.target.value)} placeholder={ph}
+              className="bg-transparent border border-border px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-foreground transition-colors" />
+          </div>
+        ))}
         <div className="flex items-center justify-between pt-2 border-t border-border/40 mt-2">
           <div className="flex flex-col">
             <span className="text-[10px] text-muted-foreground font-display tracking-widest uppercase">

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { forwardRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "lucide-react";
@@ -66,6 +67,18 @@ const PortfolioSection = forwardRef<HTMLDivElement, PortfolioSectionProps>(
     const { subs: gallerySubs } = useGallerySubs();
     const spreadEnabled = cardSpreadEnabled(getContent("card_spread_enabled"));
     const CardDisplay = spreadEnabled ? PortfolioCardSpread : PortfolioCard;
+    const [spreadCount, setSpreadCount] = useState(0);
+    useEffect(() => {
+      const onCount = (e: Event) => setSpreadCount(Number((e as CustomEvent).detail) || 0);
+      window.addEventListener("card-spread-count", onCount);
+      return () => window.removeEventListener("card-spread-count", onCount);
+    }, []);
+    const spreadStage = spreadEnabled && spreadCount >= 1 && spreadCount <= 2 ? spreadCount : 0;
+    const spreadStageText = spreadStage === 1
+      ? getContent("cards_wisdom_one") || "Lay three upon the table"
+      : spreadStage === 2
+        ? getContent("cards_wisdom_two") || "In stillness, the path reveals itself"
+        : "";
     const handleBack = () => {
       onSelectPortfolio(null);
       onSelectGallerySub(null);
@@ -271,7 +284,18 @@ const PortfolioSection = forwardRef<HTMLDivElement, PortfolioSectionProps>(
           className="w-full bg-black border-t border-white/10 h-14 flex items-center justify-center overflow-hidden"
         >
           <AnimatePresence mode="wait">
-            {thirdCardFlipped && !activePortfolioKey ? (
+            {spreadStage && !activePortfolioKey ? (
+              <motion.p
+                key={`wisdom-stage-${spreadStage}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="wisdom-glitch text-white/60 text-xs sm:text-sm tracking-[0.15em] sm:tracking-[0.2em] uppercase text-center font-light italic px-4"
+              >
+                {spreadStageText}
+              </motion.p>
+            ) : thirdCardFlipped && !activePortfolioKey ? (
               <motion.p
                 key="wisdom"
                 initial={{ opacity: 0, y: -5 }}

@@ -33,6 +33,11 @@ export default function PortfolioCardSpread(props: Props) {
   const { muted, siteMusicEnabled } = useSoundContext();
   const full = spreadFull(spread);
   const complete = spreadComplete(spread);
+  const placedCount = CARD_SLOTS.filter(slot => spread[slot]).length;
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("card-spread-count", { detail: placedCount }));
+  }, [placedCount]);
+  useEffect(() => () => { window.dispatchEvent(new CustomEvent("card-spread-count", { detail: 0 })); }, []);
   const captureImages = useCallback((front: string, back: string) => { images.current = { front, back }; }, []);
   const reset = useCallback(() => {
     setSpread({});
