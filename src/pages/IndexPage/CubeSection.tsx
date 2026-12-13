@@ -4,6 +4,7 @@ import { ChevronRight, ArrowLeft, Play, Volume2, VolumeX } from "lucide-react";
 import { createPortal } from "react-dom";
 import RotatingCube, { GlitchTitle } from "@/components/RotatingCube";
 import LvlupRadio, { normalizeStreamUrl } from "@/components/LvlupRadio";
+import AchievementToast from "@/components/AchievementToast";
 import { useSectionContent } from "@/hooks/useSectionContent";
 import { supabase } from "@/integrations/supabase/client";
 import ScratchReveal from "@/components/ScratchReveal";
@@ -352,6 +353,14 @@ const CubeSection = forwardRef<HTMLDivElement, CubeSectionProps>(({ footerText, 
                   ) : (
                     <img src={nextBg} alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" />
                   )
+                )}
+                {get("lvlup_ach_enabled") !== "false" && (
+                  <AchievementToast
+                    active={nextOpen && subOpen === 0}
+                    label={get("lvlup_ach_label") || "MEMORY UNLOCKED"}
+                    title={get("lvlup_ach_title") || "THE LISTENER"}
+                    seconds={Number(get("lvlup_ach_seconds")) || 4}
+                  />
                 )}
                 <button
                   onClick={() => setNextOpen(false)}
