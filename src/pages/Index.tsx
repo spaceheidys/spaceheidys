@@ -1,3 +1,4 @@
+import Achievement from "@/components/Achievement";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
@@ -725,6 +726,7 @@ const Index = () => {
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               onPointerDown={(e) => e.stopPropagation()}
             >
+              <Achievement zone="new_screen" active />
               <button
                 onClick={() => setNewScreenOpen(false)}
                 aria-label="Back"

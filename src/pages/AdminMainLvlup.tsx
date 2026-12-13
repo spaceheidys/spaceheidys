@@ -367,20 +367,6 @@ const AdminMainLvlup = () => {
 
       <main className="px-3 sm:px-8 py-8 max-w-3xl mx-auto space-y-6">
         <BgSection storageKey={BG_KEY} title="Background" get={get} update={update} />
-        <section className="border border-border p-4 sm:p-6 space-y-3">
-          <h2 className="font-display text-[11px] tracking-[0.3em] uppercase text-foreground">Achievement</h2>
-          <label className="flex items-center gap-2 font-display text-[10px] tracking-widest uppercase text-muted-foreground">
-            <input type="checkbox" defaultChecked={get("lvlup_ach_enabled") !== "false"} onChange={(e) => update("lvlup_ach_enabled", e.target.checked ? "true" : "false")} />
-            Show achievement
-          </label>
-          {([["lvlup_ach_label","Top line","MEMORY UNLOCKED"],["lvlup_ach_title","Title","THE LISTENER"],["lvlup_ach_seconds","Seconds visible","4"]] as const).map(([k,l,ph]) => (
-            <label key={k} className="block space-y-1">
-              <span className="font-display text-[10px] tracking-widest uppercase text-muted-foreground">{l}</span>
-              <input defaultValue={get(k)} placeholder={ph} onBlur={(e) => update(k, e.target.value.trim())}
-                className="w-full bg-transparent border border-border px-3 py-2 text-xs text-foreground outline-none focus:border-foreground" />
-            </label>
-          ))}
-        </section>
         <BgSection storageKey="lvlup_sub1_bg" title="Screen 1 Background (top-right arrow)" get={get} update={update} />
         <BgSection
           storageKey="lvlup_sub2_bg"

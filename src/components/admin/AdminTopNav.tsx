@@ -4,12 +4,13 @@ import NotesButton from "./NotesButton";
 import ExistingImageOptimizer from "./ExistingImageOptimizer";
 import type { ImageScope } from "@/lib/adminImageInventory";
 
-export type AdminPageKey = "main" | "lvlup" | "taro" | "portfolio" | "secret-door" | "seo" | "shop" | "visits";
+export type AdminPageKey = "main" | "lvlup" | "taro" | "portfolio" | "secret-door" | "seo" | "shop" | "visits" | "achievements";
 
 const LINKS: { key: AdminPageKey; label: string; path: string }[] = [
   { key: "main", label: "Main Page CMS", path: "/admin/main" },
   { key: "lvlup", label: "Main LVLUP", path: "/admin/lvlup" },
   { key: "taro", label: "TARO", path: "/admin/taro" },
+  { key: "achievements", label: "Map & Achiev", path: "/admin/achievements" },
   { key: "portfolio", label: "Portfolio CMS", path: "/admin" },
   { key: "secret-door", label: "Secret Door", path: "/admin/secret-door" },
   { key: "seo", label: "SEO", path: "/admin/seo" },

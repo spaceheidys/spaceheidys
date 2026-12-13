@@ -4,7 +4,7 @@ import { ChevronRight, ArrowLeft, Play, Volume2, VolumeX } from "lucide-react";
 import { createPortal } from "react-dom";
 import RotatingCube, { GlitchTitle } from "@/components/RotatingCube";
 import LvlupRadio, { normalizeStreamUrl } from "@/components/LvlupRadio";
-import AchievementToast from "@/components/AchievementToast";
+import Achievement from "@/components/Achievement";
 import { useSectionContent } from "@/hooks/useSectionContent";
 import { supabase } from "@/integrations/supabase/client";
 import ScratchReveal from "@/components/ScratchReveal";
@@ -354,14 +354,7 @@ const CubeSection = forwardRef<HTMLDivElement, CubeSectionProps>(({ footerText, 
                     <img src={nextBg} alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" />
                   )
                 )}
-                {get("lvlup_ach_enabled") !== "false" && (
-                  <AchievementToast
-                    active={nextOpen && subOpen === 0}
-                    label={get("lvlup_ach_label") || "MEMORY UNLOCKED"}
-                    title={get("lvlup_ach_title") || "THE LISTENER"}
-                    seconds={Number(get("lvlup_ach_seconds")) || 4}
-                  />
-                )}
+                <Achievement zone="lvlup" active={nextOpen && subOpen === 0} />
                 <button
                   onClick={() => setNextOpen(false)}
                   className="absolute left-5 sm:left-8 top-1/2 -translate-y-1/2 z-10 flex items-center gap-2 text-white/60 hover:text-white transition-colors font-display text-[10px] tracking-[0.3em] uppercase"
@@ -421,6 +414,8 @@ const CubeSection = forwardRef<HTMLDivElement, CubeSectionProps>(({ footerText, 
                 exit={{ opacity: 0, x: 60 }}
                 transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               >
+                 <Achievement zone="lvlup_s1" active={subOpen === 1} />
+                 <Achievement zone="lvlup_s2" active={subOpen === 2} />
                  {subOpen === 1 && sub1Bg && (
                    sub1IsVideo ? (
                      <video src={sub1Bg} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover opacity-60" />
