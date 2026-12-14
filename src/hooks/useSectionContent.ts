@@ -35,21 +35,16 @@ export function useSectionContent() {
   };
 
   const update = async (key: string, content: string) => {
-    const existing = items.find((i) => i.key === key);
-    if (existing) {
-      await supabase
-        .from("section_content")
-        .update({ content, updated_at: new Date().toISOString() })
-        .eq("key", key);
-      setItems((prev) => prev.map((i) => (i.key === key ? { ...i, content } : i)));
-    } else {
-      const { data } = await supabase
-        .from("section_content")
-        .insert({ key, content })
-        .select()
-        .single();
-      if (data) setItems((prev) => [...prev, data as SectionContent]);
-    }
+    const { data, error } = await supabase
+      .from("section_content")
+      .upsert({ key, content, updated_at: new Date().toISOString() }, { onConflict: "key" })
+      .select("id, key, content, display_duration")
+      .single();
+    if (error) throw error;
+    if (!data) throw new Error("Section content save returned no row");
+    setItems((prev) => prev.some((i) => i.key === key)
+      ? prev.map((i) => i.key === key ? data as SectionContent : i)
+      : [...prev, data as SectionContent]);
   };
 
   const updateDuration = async (key: string, duration: number | null) => {

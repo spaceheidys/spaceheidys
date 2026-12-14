@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Verify and fix Site Music first-save mute and uploaded-track loss without duplicate writes.
+
 - [x] Add existing-image optimization access across all admin image sections.
 - [x] Preserve image assignments, private storage, and grouped metadata during optimization.
 - [x] Verify LVLUP, TARO, portfolio, and shared admin optimization.

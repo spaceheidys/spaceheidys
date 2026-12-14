@@ -35,16 +35,12 @@ const SoundConfigSection = ({ getContent, updateContent, siteMusicOn, onToggleMu
   }, [storedLibrary, legacyUrls]);
 
   const saveLibrary = async (next: MusicLibrary) => {
-    const { error } = await supabase.from("section_content").upsert({ key: MUSIC_LIBRARY_KEY, content: JSON.stringify(next), updated_at: new Date().toISOString() }, { onConflict: "key" });
-    if (error) throw error;
     await updateContent(MUSIC_LIBRARY_KEY, JSON.stringify(next));
     setLibrary(next);
   };
 
   // Check writes before allowing UI state to report success.
   const saveSetting = async (key: string, content: string) => {
-    const { error } = await supabase.from("section_content").upsert({ key, content, updated_at: new Date().toISOString() }, { onConflict: "key" });
-    if (error) throw error;
     await updateContent(key, content);
   };
 

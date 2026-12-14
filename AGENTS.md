@@ -1,5 +1,7 @@
 # Project rules
 
+- Section content saves use one checked upsert and hydrate local state from its returned row; Site Music calls that save once so first-time keys cannot trigger duplicate inserts or reset the library.
+
 - Active background XHR uploads must call the shared image optimization chooser before starting the upload; the storage upload interceptor does not cover XHR.
 - Existing-background optimization scans original JPEG/PNG bytes largest-first, skips converted/animated media, and writes a new asset before conditionally replacing only its row URL; retain source assets and use Blob uploads to avoid duplicate prompts.
 - AdminTopNav exposes ExistingImageOptimizer for every image-bearing admin page via adminImageInventory, keeping private secret-door assets in their private bucket and dispatching admin-images-updated on save.
