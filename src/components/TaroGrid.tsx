@@ -1,3 +1,4 @@
+import Achievement from "@/components/Achievement";
 import { useState } from "react";
 import TaroCell from "./TaroCell";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -32,6 +33,7 @@ export default function TaroGrid({ get }: { get: (key: string) => string }) {
         {fall !== null && (
           <motion.div key="secret" className="absolute inset-0 z-30 bg-background overflow-hidden"
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ duration: 1.2, ease: [0.6, 0, 0.3, 1] }}>
+            <Achievement zone="taro_hidden" active />
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className={gridSize}>
                 <motion.div className="relative aspect-square row-start-2" style={{ gridColumnStart: col + 1 }}

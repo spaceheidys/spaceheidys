@@ -18,3 +18,5 @@
 - TARO uses one viewport-bounded grid geometry for visible slots and hidden-screen landing columns; pointer-based stationary touch holds mirror mouse idle, and overlays cancel slot timers to avoid unintended navigation.
 
 - Preserve per-image rotation flags when grouping portfolio entries; share RotatableIllustration for inline rotation controls so enabled images remain independently rotatable on both gallery views.
+
+- Keep achievement sector descriptors and CMS keys in the shared achievements registry, with legacy LVLUP keys preserved; this keeps admin settings aligned with entry banners without changing existing content.

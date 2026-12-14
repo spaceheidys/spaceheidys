@@ -17,3 +17,7 @@
 
 - [x] Adapt TARO grid and hidden screen to phone/tablet with stationary touch hold and clear Back controls.
 - [x] Verify touch cancellation, image opening, and hidden-screen return on phone/tablet.
+
+- [x] Add Map & Achiev admin settings with per-sector text, GIF/image, on/off and duration.
+- [x] Connect entry banners for LVLUP, both sub-screens, TARO, its hidden screen, and the main right-arrow screen.
+- [x] Verify achievement rules, signed-in admin display, and the mobile LVLUP entry banner.

@@ -6,7 +6,7 @@ import { zoneById, zoneEnabled } from "@/lib/achievements";
 const Achievement = ({ zone, active }: { zone: string; active: boolean }) => {
   const { get } = useSectionContent();
   const z = zoneById(zone);
-  if (!zoneEnabled(z, get)) return null;
+  if (!z || !zoneEnabled(z, get)) return null;
   const p = z.prefix;
   return (
     <AchievementToast
