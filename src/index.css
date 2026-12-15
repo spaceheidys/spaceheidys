@@ -36,7 +36,8 @@
 .site-map-children { position: relative; display: grid; gap: 14px; padding: 24px 0 0 20px; }
 .site-map-children::before { content: ''; position: absolute; top: 0; height: 24px; width: 1px; left: 50%; background: hsl(var(--foreground) / 0.35); }
 .site-map-children .site-map-node::before { content: ''; position: absolute; left: -20px; width: 19px; height: 84px; bottom: 50%; border-left: 1px solid hsl(var(--foreground) / 0.35); border-bottom: 1px solid hsl(var(--foreground) / 0.35); }
-.site-map-children .site-map-node:first-child::before { height: 35px; width: calc(50% + 10px); border-top: 1px solid hsl(var(--foreground) / 0.35); }
+.site-map-children .site-map-node:first-child::before { height: 47px; }
+.site-map-children::after { content: ''; position: absolute; top: 12px; left: 0; width: 50%; border-top: 1px solid hsl(var(--foreground) / 0.35); }
 .site-map-secrets { display: flex; align-items: center; justify-content: center; margin: 18px auto 0; width: 50%; }
 .site-map-secrets .site-map-node { width: 130px; height: 42px; flex-shrink: 0; }
 .site-map-secret-line { width: 100%; min-width: 20px; border-top: 1px dashed hsl(var(--foreground) / 0.4); }
@@ -51,7 +52,7 @@
   .site-map-branch:last-child { grid-column: 1 / -1; }
   .site-map-children { padding-left: 10px; gap: 10px; }
   .site-map-children .site-map-node::before { left: -10px; width: 9px; height: 80px; }
-  .site-map-children .site-map-node:first-child::before { width: 50%; height: 35px; }
+  .site-map-children .site-map-node:first-child::before { height: 47px; }
   .site-map-secrets { width: 100%; }
   .site-map-secrets .site-map-node { width: 105px; }
 }

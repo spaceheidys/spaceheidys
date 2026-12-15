@@ -43,7 +43,6 @@ const Index = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [mapOpen, setMapOpen] = useState(false);
-  const mapSpreadCount = useRef(0);
   const isMobile = useIsMobile();
   const [loading, setLoading] = useState(() => !sessionStorage.getItem("loaded"));
   const [loadProgress, setLoadProgress] = useState(0);
@@ -469,28 +468,26 @@ const Index = () => {
     else if (["skills", "projects", "portfolio-gallery"].includes(destination)) {
       setThirdCardFlipped(false);
       setActivePortfolioKey(destination === "portfolio-gallery" ? "gallery" : destination as PortfolioMenuKey);
-      scrollToPortfolio();
-    } else if (destination === "portfolio" || destination === "taro") scrollToPortfolio();
+      slowScrollTo(portfolioRef.current, 700);
+    } else if (destination === "portfolio" || destination === "taro") slowScrollTo(portfolioRef.current, 700);
     else if (destination === "home" || destination === "wallpapers") window.scrollTo({ top: 0, behavior: "smooth" });
     setNewScreenOpen(false);
-  }, [handleAboutClick, handleContactClick, goToGallery, goToShop, openSecretDoor, scrollToCube, scrollToPortfolio]);
+  }, [handleAboutClick, handleContactClick, goToGallery, goToShop, openSecretDoor, scrollToCube, slowScrollTo]);
 
   useEffect(() => {
     const select = (event: Event) => handleMapDestination((event as CustomEvent<MapDestination>).detail);
-    const count = (event: Event) => { mapSpreadCount.current = Number((event as CustomEvent).detail) || 0; };
     const visibility = (event: Event) => setMapOpen((event as CustomEvent<boolean>).detail);
     const query = () => {
       const overlays = document.querySelectorAll<HTMLElement>("[data-map-location]");
       const current = overlays[overlays.length - 1]?.dataset.mapLocation || (portfolioInView ? "PORTFOLIO" : inHero ? "HOME" : "CUBE");
-      window.dispatchEvent(new CustomEvent(SITE_MAP_STATE, { detail: { taroReady: mapSpreadCount.current === 3, current } }));
+      const taroReady = !!document.querySelector('[data-taro-ready="true"]');
+      window.dispatchEvent(new CustomEvent(SITE_MAP_STATE, { detail: { taroReady, current } }));
     };
     window.addEventListener(SITE_MAP_NAVIGATE, select);
-    window.addEventListener("card-spread-count", count);
     window.addEventListener(SITE_MAP_QUERY, query);
     window.addEventListener(SITE_MAP_VISIBILITY, visibility);
     return () => {
       window.removeEventListener(SITE_MAP_NAVIGATE, select);
-      window.removeEventListener("card-spread-count", count);
       window.removeEventListener(SITE_MAP_QUERY, query);
       window.removeEventListener(SITE_MAP_VISIBILITY, visibility);
     };

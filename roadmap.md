@@ -1,7 +1,7 @@
 # Tasks
 
-- [ ] Add the fullscreen site map with public navigation and concealed secret nodes.
-- [ ] Verify MAP/M/ESC/Close and preservation of scroll, wallpapers, cards, cube and audio.
+- [x] Add the fullscreen site map with public navigation and concealed secret nodes.
+- [x] Verify MAP/M/ESC/Close and preservation of scroll, wallpapers, cards, cube and audio.
 
 - [x] Verify and fix Site Music first-save mute and uploaded-track loss without duplicate writes.
 

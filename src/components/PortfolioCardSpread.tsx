@@ -119,7 +119,7 @@ export default function PortfolioCardSpread(props: Props) {
   }
 
   return (
-    <div ref={root} className="relative w-full h-full select-none" aria-label="Portfolio card spread">
+    <div ref={root} className="relative w-full h-full select-none" aria-label="Portfolio card spread" data-taro-ready={full && !complete}>
       {CARD_SLOTS.map(slot => {
         const card = spread[slot];
         const position = positions[slot];

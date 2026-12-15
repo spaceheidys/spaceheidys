@@ -66,11 +66,14 @@ function MapOverlay({ close, select }: { close: () => void; select: (destination
     window.dispatchEvent(new CustomEvent(SITE_MAP_VISIBILITY, { detail: true }));
     window.dispatchEvent(new Event(SITE_MAP_QUERY));
     let alive = true;
-    supabase.from("social_links").select("label,url").eq("is_visible", true).then(({ data }) => {
+    supabase.from("social_links").select("label,url").eq("is_visible", true).eq("link_type", "social").then(({ data }) => {
       if (!alive) return;
       const links: Record<string, string> = {};
       for (const link of data ?? []) {
-        if (/^https?:\/\//i.test(link.url)) links[link.label.toLowerCase()] = link.url;
+        if (!/^https?:\/\//i.test(link.url)) continue;
+        for (const service of ["behance", "twitch"]) {
+          if (link.label.toLowerCase().includes(service) || new URL(link.url).hostname.includes(`${service}.`)) links[service] = link.url;
+        }
       }
       setSocial(links);
     });
