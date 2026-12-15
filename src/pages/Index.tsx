@@ -17,6 +17,7 @@ import MobileNav from "@/components/MobileNav";
 import type { PortfolioMenuKey } from "@/components/Portfolio_menu/PortfolioMenu";
 import { useSectionSettings } from "@/hooks/useSectionSettings";
 import { useNavButtons } from "@/hooks/useNavButtons";
+import { NAV_FONT_SIZE_KEY, navFontSize } from "@/lib/navTypography";
 import { useSectionContent } from "@/hooks/useSectionContent";
 import { useFavorites } from "@/hooks/useFavorites";
 import { SECRET_DOOR_PUBLIC_ENTRY_KEY, secretDoorEntryTarget } from "@/lib/secretDoorEntry";
@@ -735,8 +736,8 @@ const Index = () => {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.1 }}
                 >
-                  <span className="font-jp text-xs tracking-widest">{b.label_jp}</span>
-                  <span className="text-[10px] tracking-[0.3em] font-display">{b.label}</span>
+                  <span className="font-jp tracking-widest" style={{ fontSize: navFontSize(getContent(NAV_FONT_SIZE_KEY)) + 2 }}>{b.label_jp}</span>
+                  <span className="font-display" style={{ fontSize: navFontSize(getContent(NAV_FONT_SIZE_KEY)) }}>{b.label}</span>
                 </motion.a>
               ))}
           </motion.nav>

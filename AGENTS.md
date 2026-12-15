@@ -4,6 +4,7 @@
 - Keep map room descriptions separate from navigation; session-local discoveries come from visible scenes and public overlays, and fast travel requires both a recorded visit and the existing entry gate so descriptions cannot unlock rooms.
 - MAP email composition uses the existing contact address and a validated mailto link inside the room information dialog; keep sending in the visitor's mail app rather than implying server-side delivery.
 - Keep the quick-reopen MAP control in the shared body portal and remember its first opening per session so it remains reachable across public rooms without remounting scenes.
+- Store MAIN navigation typography in section content and share its bounded size resolver between the Buttons editor, desktop and mobile navigation so existing labels and ordering remain unchanged.
 
 - Section content saves use one checked upsert and hydrate local state from its returned row; Site Music calls that save once so first-time keys cannot trigger duplicate inserts or reset the library.
 

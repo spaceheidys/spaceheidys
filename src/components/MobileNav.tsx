@@ -4,6 +4,8 @@ import { Menu, X, Volume2, VolumeX } from "lucide-react";
 import { useSoundContext } from "@/contexts/SoundContext";
 import type { NavButton } from "@/hooks/useNavButtons";
 import { isMapNavButton } from "@/lib/siteMap";
+import { useSectionContent } from "@/hooks/useSectionContent";
+import { NAV_FONT_SIZE_KEY, navFontSize } from "@/lib/navTypography";
 
 interface MobileNavProps {
   onSecretDoor: () => void;
@@ -32,6 +34,8 @@ const MobileNav = ({
 }: MobileNavProps) => {
   const [open, setOpen] = useState(false);
   const { muted, toggleMute } = useSoundContext();
+  const { get } = useSectionContent();
+  const fontSize = navFontSize(get(NAV_FONT_SIZE_KEY)) + 4;
 
   const handleClick = (action: () => void) => {
     if (!muted && siteMusicEnabled && !bellSoundMuted) {
@@ -56,7 +60,7 @@ const MobileNav = ({
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[150] bg-background flex flex-col items-center justify-center gap-8"
+            className="fixed inset-0 z-[150] bg-background flex flex-col items-center justify-center gap-5 overflow-y-auto scrollbar-hide py-16 px-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -77,7 +81,8 @@ const MobileNav = ({
                   if (isMapNavButton(btn)) { actionMap[btn.key]?.(); setOpen(false); }
                   else handleClick(actionMap[btn.key] || (() => {}));
                 }}
-                className="text-sm tracking-[0.2em] uppercase text-foreground/70 hover:text-foreground transition-colors font-display"
+                className="max-w-full break-words text-center uppercase text-foreground/70 hover:text-foreground transition-colors font-display"
+                style={{ fontSize }}
               >
                 {btn.label_jp} / {btn.label}
               </button>

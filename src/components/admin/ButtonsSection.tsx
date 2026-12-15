@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Eye, EyeOff, ArrowUp, ArrowDown, Pencil, Check, X, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { NavButton } from "@/hooks/useNavButtons";
+import NavFontSizeControl from "./NavFontSizeControl";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,6 +47,7 @@ const ButtonsSection = ({ buttons, onUpdate, onSwapOrder, onAdd, onDelete }: But
       <p className="text-xs text-muted-foreground font-display tracking-widest uppercase mb-4">
         Buttons
       </p>
+      <NavFontSizeControl />
       <div className="flex flex-col gap-2 max-w-lg">
         {buttons.map((btn, i) => (
           <div

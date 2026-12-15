@@ -127,12 +127,12 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     return <div key={`${item.id}-${item.label}`} className={`site-map-room ${root ? "site-map-home-room" : ""}`} data-map-room={item.id} data-visited={visited.includes(item.id)}>
       <Button variant="outline" type="button" aria-label={item.label}
       data-map-node={item.id} data-locked={!available} onClick={() => unknown ? react(item.id) : setInfo(item)}
-      className={`site-map-node hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:ring-accent ${root ? "site-map-root" : ""} ${unknown ? "site-map-locked" : ""} ${available ? "site-map-with-travel" : ""} ${mystery === item.id ? "site-map-mystery" : ""}`}>
+      className={`site-map-node focus-visible:ring-foreground ${root ? "site-map-root hover:bg-foreground hover:text-background" : "hover:bg-card hover:text-foreground"} ${unknown ? "site-map-locked" : ""} ${available ? "site-map-with-travel" : ""} ${mystery === item.id ? "site-map-mystery" : ""}`}>
       <span className="text-xs sm:text-sm font-normal tracking-[0.12em]">{item.label}</span>
       <span className="text-[10px] sm:text-xs text-muted-foreground font-normal">{item.subtitle}</span>
       {!available && <span aria-hidden="true" className="absolute right-2 top-2 text-[8px] text-muted-foreground">◇</span>}
       </Button>
-      {available && <Button variant="ghost" size="icon" aria-label={`Go to ${item.label}`} title={external ? `Open ${item.label}` : `Go to ${item.label}`} onClick={() => travel(item)} className="site-map-travel hover:bg-accent hover:text-accent-foreground focus-visible:ring-accent">
+      {available && <Button variant="ghost" size="icon" aria-label={`Go to ${item.label}`} title={external ? `Open ${item.label}` : `Go to ${item.label}`} onClick={() => travel(item)} className={`site-map-travel focus-visible:ring-foreground ${root ? "hover:bg-foreground hover:text-background" : "hover:bg-card hover:text-foreground"}`}>
         {external ? <ArrowUpRight /> : <ArrowRight />}
       </Button>}
     </div>;

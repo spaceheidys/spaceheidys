@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Use outline-only MAP hover and verify it against the reference.
+- [x] Add and verify saved MAIN Buttons font-size adjustment on desktop and mobile.
+
 - [x] Restore cyan MAP hover and add a compose-email action above the map.
 - [x] Keep closing after travel and show quick-reopen M beside the up arrow after the first MAP opening.
 

@@ -19,18 +19,18 @@
   border-color: hsl(var(--foreground) / 0.22);
 }
 .site-map-node:hover, .site-map-node:focus-visible {
-  background: hsl(var(--accent));
-  color: hsl(var(--accent-foreground));
-  border-color: hsl(var(--accent));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--foreground));
 }
-.site-map-node:hover > span, .site-map-node:focus-visible > span { color: inherit; }
 .site-map-room { position: relative; min-width: 0; }
 .site-map-with-travel { padding-right: 40px; padding-left: 6px; }
 .site-map-travel { position: absolute; right: 1px; top: 1px; width: 36px; height: calc(100% - 2px); padding: 0; border-radius: 0; border-left: 1px solid hsl(var(--foreground) / 0.22); color: hsl(var(--foreground)); background: hsl(var(--card)); }
-.site-map-travel:hover, .site-map-travel:focus-visible { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+.site-map-travel:hover, .site-map-travel:focus-visible { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--foreground)); }
 .site-map-home-room .site-map-travel { background: hsl(var(--foreground)); color: hsl(var(--background)); border-left-color: hsl(var(--background) / 0.3); }
-.site-map-home-room .site-map-travel:hover { background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+.site-map-home-room .site-map-travel:hover { background: hsl(var(--foreground)); color: hsl(var(--background)); }
 .site-map-root { background: hsl(var(--foreground)); color: hsl(var(--background)); }
+.site-map-root:hover, .site-map-root:focus-visible { background: hsl(var(--foreground)); color: hsl(var(--background)); }
 .site-map-root > span { color: inherit; }
 .site-map-home { width: 24%; margin: 6px auto 72px; position: relative; }
 .site-map-home::after { content: ''; position: absolute; height: 36px; width: 1px; background: hsl(var(--foreground) / 0.35); left: 50%; top: 100%; }
@@ -49,7 +49,7 @@
 .site-map-secrets .site-map-node { height: 42px; }
 .site-map-secret-line { flex: 1; min-width: 20px; border-top: 1px dashed hsl(var(--foreground) / 0.4); }
 .site-map-locked { color: hsl(var(--muted-foreground)); }
-.site-map-locked:hover { color: hsl(var(--accent-foreground)); background: hsl(var(--accent)); }
+.site-map-locked:hover { color: hsl(var(--muted-foreground)); background: hsl(var(--card)); }
 .site-map-mystery { animation: cube-glitch 0.18s steps(2) 5; border-color: hsl(var(--foreground)); }
 @media (max-width: 767px) {
   .site-map-home { width: 50%; margin-bottom: 40px; }
