@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Match reference room information windows and remove the central map heading.
+- [x] Enable separate fast-travel arrows only for visited rooms; verify discovery and scene preservation.
+
 - [x] Add the fullscreen site map with public navigation and concealed secret nodes.
 - [x] Verify MAP/M/ESC/Close and preservation of scroll, wallpapers, cards, cube and audio.
 

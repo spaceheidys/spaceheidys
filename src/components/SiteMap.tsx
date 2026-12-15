@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_TOGGLE, SITE_MAP_VISIBILITY, canEnterMapNode, mapKeyAction, navigateFromMap, type MapDestination } from "@/lib/siteMap";
+import { SITE_MAP_INFO_CLOSE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_TOGGLE, SITE_MAP_VISIBILITY, SITE_MAP_VISITED, canFastTravel, mapKeyAction, mapRoomFromLocation, navigateFromMap, readMapVisits, recordMapVisit, type MapDestination } from "@/lib/siteMap";
+import { mapRoomInfo } from "@/lib/siteMapRooms";
 
-type Node = { id: MapDestination | "unknown-1" | "unknown-2"; label: string; subtitle: string };
+type Node = { id: MapDestination | "unknown-1" | "unknown-2" | "behance" | "twitch"; label: string; subtitle: string };
 const branches: { root: Node; children: Node[] }[] = [
   { root: { id: "about", label: "ABOUT", subtitle: "Artist profile" }, children: [] },
   { root: { id: "portfolio", label: "PORTFOLIO", subtitle: "Work and skills" }, children: [
@@ -30,7 +31,7 @@ const branches: { root: Node; children: Node[] }[] = [
   ] },
 ];
 
-function MapOverlay({ close, select }: { close: () => void; select: (destination: MapDestination) => void }) {
+function MapOverlay({ close, select, visited }: { close: () => void; select: (destination: MapDestination) => void; visited: string[] }) {
   const reduced = useReducedMotion();
   const location = useLocation();
   const panel = useRef<HTMLDivElement>(null);
@@ -39,6 +40,20 @@ function MapOverlay({ close, select }: { close: () => void; select: (destination
   const [mystery, setMystery] = useState<string | null>(null);
   const mysteryTimer = useRef<ReturnType<typeof setTimeout>>();
   const [social, setSocial] = useState<Record<string, string>>({});
+  const [info, setInfo] = useState<Node | null>(null);
+
+  useEffect(() => {
+    const dismiss = () => setInfo(null);
+    window.addEventListener(SITE_MAP_INFO_CLOSE, dismiss);
+    return () => window.removeEventListener(SITE_MAP_INFO_CLOSE, dismiss);
+  }, []);
+
+  useEffect(() => {
+    if (!info) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    panel.current?.querySelector<HTMLButtonElement>("[data-map-info] button")?.focus({ preventScroll: true });
+    return () => previousFocus?.focus({ preventScroll: true });
+  }, [info]);
 
   useEffect(() => {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -55,7 +70,8 @@ function MapOverlay({ close, select }: { close: () => void; select: (destination
     };
     const trap = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
-      const buttons = Array.from(panel.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
+      const scope = panel.current?.querySelector("[data-map-info]") ?? panel.current;
+      const buttons = Array.from(scope?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
       const first = buttons[0];
       const last = buttons[buttons.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
@@ -94,28 +110,42 @@ function MapOverlay({ close, select }: { close: () => void; select: (destination
     setMystery(id);
     mysteryTimer.current = setTimeout(() => setMystery(null), 900);
   }
+  function travel(item: Node) {
+    if (item.id === "behance" || item.id === "twitch") {
+      if (!social[item.id]) return;
+      window.open(social[item.id], "_blank", "noopener,noreferrer");
+      close();
+    } else if (canFastTravel(item.id, visited, taroReady)) select(item.id as MapDestination);
+  }
   function node(item: Node, root = false) {
-    const locked = !canEnterMapNode(item.id, taroReady);
-    return <Button variant="outline" type="button" key={`${item.id}-${item.label}`} aria-label={item.label}
-      data-map-node={item.id} data-locked={locked} onClick={() => locked ? react(item.id) : select(item.id as MapDestination)}
-      className={`site-map-node ${root ? "site-map-root" : ""} ${locked ? "site-map-locked" : ""} ${mystery === item.id ? "site-map-mystery" : ""}`}>
+    const unknown = item.id.startsWith("unknown-");
+    const external = item.id === "behance" || item.id === "twitch";
+    const available = external ? !!social[item.id] : canFastTravel(item.id, visited, taroReady);
+    return <div key={`${item.id}-${item.label}`} className={`site-map-room ${root ? "site-map-home-room" : ""}`} data-map-room={item.id} data-visited={visited.includes(item.id)}>
+      <Button variant="outline" type="button" aria-label={item.label}
+      data-map-node={item.id} data-locked={!available} onClick={() => unknown ? react(item.id) : setInfo(item)}
+      className={`site-map-node hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background focus-visible:ring-foreground ${root ? "site-map-root" : ""} ${unknown ? "site-map-locked" : ""} ${available ? "site-map-with-travel" : ""} ${mystery === item.id ? "site-map-mystery" : ""}`}>
       <span className="text-xs sm:text-sm font-normal tracking-[0.12em]">{item.label}</span>
       <span className="text-[10px] sm:text-xs text-muted-foreground font-normal">{item.subtitle}</span>
-      {locked && <span aria-hidden="true" className="absolute right-2 top-2 text-[8px] text-muted-foreground">◇</span>}
-    </Button>;
+      {!available && <span aria-hidden="true" className="absolute right-2 top-2 text-[8px] text-muted-foreground">◇</span>}
+      </Button>
+      {available && <Button variant="ghost" size="icon" aria-label={`Go to ${item.label}`} title={external ? `Open ${item.label}` : `Go to ${item.label}`} onClick={() => travel(item)} className="site-map-travel hover:bg-foreground hover:text-background focus-visible:ring-foreground">
+        {external ? <ArrowUpRight /> : <ArrowRight />}
+      </Button>}
+    </div>;
   }
 
-  return <motion.div ref={panel} role="dialog" aria-modal="true" aria-labelledby="site-map-title" data-site-map="open"
+  const description = info ? mapRoomInfo[info.label] ?? mapRoomInfo[info.id] : null;
+  const infoExternal = info?.id === "behance" || info?.id === "twitch";
+  const infoTravel = info ? infoExternal ? !!social[info.id] : canFastTravel(info.id, visited, taroReady) : false;
+
+  return <motion.div ref={panel} role="dialog" aria-modal="true" aria-label="Site map" data-site-map="open"
     className="fixed inset-0 z-[1000] bg-background text-foreground overflow-y-auto overscroll-contain scrollbar-hide"
     initial={{ opacity: 0, y: reduced ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -10 }}
     transition={{ duration: reduced ? 0 : 0.32 }}>
     <div className="mx-auto min-h-full w-full max-w-[1500px] px-4 py-5 sm:px-8 sm:py-8 lg:px-12 flex flex-col">
       <header className="relative flex items-center justify-between gap-3 border-b border-foreground/30 pb-5 sm:pb-7">
         <Button variant="ghost" onClick={close} className="rounded-none px-0 text-[10px] sm:text-xs hover:bg-transparent hover:text-foreground text-muted-foreground">サイトマップ MAP</Button>
-        <div className="absolute left-1/2 -translate-x-1/2 text-center pointer-events-none">
-          <span className="hidden sm:block text-xs font-jp text-muted-foreground mb-1">サイトマップ</span>
-          <h1 id="site-map-title" className="text-sm sm:text-xl font-normal tracking-[0.2em]">SITE MAP</h1>
-        </div>
         <Button variant="ghost" aria-label="Close map" onClick={close} className="rounded-none px-2 text-[10px] sm:text-xs text-foreground/70 hover:bg-secondary hover:text-foreground"><X /> <span>CLOSE</span></Button>
       </header>
       <div className="flex justify-between py-4 text-[9px] sm:text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
@@ -141,12 +171,24 @@ function MapOverlay({ close, select }: { close: () => void; select: (destination
         {node({ id: "secret-door", label: "SECRET DOOR", subtitle: "By invitation" })}
         {node({ id: "shop", label: "SHOP", subtitle: "Prints and objects" })}
         {node({ id: "wallpapers", label: "WALLPAPERS", subtitle: "Main screen" })}
-        {["behance", "twitch"].map(label => <Button key={label} variant="outline" disabled={!social[label]} onClick={() => { window.open(social[label], "_blank", "noopener,noreferrer"); close(); }} className="site-map-node">
-          <span className="text-xs sm:text-sm tracking-[0.12em] uppercase flex items-center gap-2">{label}<ArrowUpRight /></span>
-          <span className="text-[10px] sm:text-xs text-muted-foreground font-normal">{label === "behance" ? "Art portfolio" : "Streaming channel"}</span>
-        </Button>)}
+        {node({ id: "behance", label: "BEHANCE", subtitle: "Art portfolio" })}
+        {node({ id: "twitch", label: "TWITCH", subtitle: "Streaming channel" })}
       </footer>
     </div>
+    <AnimatePresence>
+      {info && description && <motion.div className="fixed inset-0 z-10 bg-background/90 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.2 }} onClick={() => setInfo(null)}>
+        <motion.section data-map-info role="dialog" aria-modal="true" aria-labelledby="map-room-title" aria-describedby="map-room-description" className="relative w-full max-w-[600px] max-h-[85svh] overflow-y-auto scrollbar-hide border border-foreground/40 bg-background p-6 sm:p-8" initial={{ y: reduced ? 0 : 12 }} animate={{ y: 0 }} onClick={event => event.stopPropagation()}>
+          <Button variant="ghost" size="icon" aria-label="Close room information" onClick={() => setInfo(null)} className="absolute right-3 top-3 rounded-none hover:bg-secondary hover:text-foreground"><X /></Button>
+          <span className="text-[10px] text-muted-foreground">{info.label}</span>
+          <h2 id="map-room-title" className="mt-5 pr-3 text-xl font-normal break-words">{description.path}</h2>
+          <p id="map-room-description" className="mt-5 text-sm leading-7 text-foreground/75">{description.description}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button variant="outline" onClick={() => setInfo(null)} className="rounded-none hover:bg-secondary hover:text-foreground"><ArrowLeft /> Back to map</Button>
+            {infoTravel && <Button variant="outline" onClick={() => travel(info)} className="rounded-none hover:bg-secondary hover:text-foreground">{infoExternal ? <ArrowUpRight /> : <ArrowRight />} {infoExternal ? "Open" : "Go to room"}</Button>}
+          </div>
+        </motion.section>
+      </motion.div>}
+    </AnimatePresence>
   </motion.div>;
 }
 
@@ -156,7 +198,33 @@ export default function SiteMap() {
   const location = useLocation();
   const navigate = useNavigate();
   const pending = useRef<MapDestination | null>(null);
+  const [visited, setVisited] = useState<string[]>(readMapVisits);
   const publicPage = ["/", "/gallery", "/shop", "/secret"].includes(location.pathname);
+  useEffect(() => {
+    const visit = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      setVisited(value => value.includes(id) ? value : [...value, id]);
+    };
+    window.addEventListener(SITE_MAP_VISITED, visit);
+    return () => window.removeEventListener(SITE_MAP_VISITED, visit);
+  }, []);
+
+  useEffect(() => {
+    if (!publicPage) return;
+    const routeRoom: Record<string, MapDestination> = { "/": "home", "/gallery": "gallery", "/shop": "shop", "/secret": "secret-door" };
+    const room = routeRoom[location.pathname];
+    if (room) recordMapVisit(room);
+    const discover = () => {
+      for (const element of document.querySelectorAll<HTMLElement>("[data-map-location]")) {
+        const destination = mapRoomFromLocation(element.dataset.mapLocation || "");
+        if (destination && element.getClientRects().length) recordMapVisit(destination);
+      }
+    };
+    discover();
+    const observer = new MutationObserver(discover);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-map-location"] });
+    return () => observer.disconnect();
+  }, [publicPage, location.pathname]);
   useEffect(() => {
     if (!publicPage) return;
     const toggle = () => { pending.current = null; setOpen(value => !value); };
@@ -166,6 +234,10 @@ export default function SiteMap() {
       const action = mapKeyAction(event, editing, open);
       if (!action) return;
       event.preventDefault(); event.stopImmediatePropagation();
+      if (action === "close" && document.querySelector("[data-map-info]")) {
+        window.dispatchEvent(new Event(SITE_MAP_INFO_CLOSE));
+        return;
+      }
       if (action === "toggle") toggle(); else { pending.current = null; setOpen(false); }
     };
     window.addEventListener(SITE_MAP_TOGGLE, toggle);
@@ -179,6 +251,6 @@ export default function SiteMap() {
     if (location.pathname === "/") navigateFromMap(destination);
     else navigate("/", { state: { mapDestination: destination } });
   }}>
-    {open && publicPage && <MapOverlay key="site-map" close={() => { pending.current = null; setOpen(false); }} select={destination => { pending.current = destination; setOpen(false); }} />}
+    {open && publicPage && <MapOverlay key="site-map" visited={visited} close={() => { pending.current = null; setOpen(false); }} select={destination => { pending.current = destination; setOpen(false); }} />}
   </AnimatePresence>, document.body);
 }

@@ -26,7 +26,7 @@ import MainTextSection from "@/pages/IndexPage/MainTextSection";
 import PortfolioSection from "@/pages/IndexPage/PortfolioSection";
 import CubeSection from "@/pages/IndexPage/CubeSection";
 import SEO from "@/components/SEO";
-import { SITE_MAP_NAVIGATE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_VISIBILITY, isMapNavButton, toggleSiteMap, type MapDestination } from "@/lib/siteMap";
+import { SITE_MAP_NAVIGATE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_VISIBILITY, isMapNavButton, recordMapVisit, toggleSiteMap, type MapDestination } from "@/lib/siteMap";
 
 const DEFAULT_BG_OPTIONS = [lostInTime01, lostInTime02, lostInTime03];
 
@@ -457,6 +457,25 @@ const Index = () => {
   const closeSecretDoor = useCallback(() => setSecretDoorOpen(false), []);
   const goToShop = useCallback(() => navigate("/shop"), [navigate]);
   const goToGallery = useCallback(() => navigate("/gallery"), [navigate]);
+
+  useEffect(() => {
+    if (contentLoading) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        if (entry.target === portfolioRef.current) {
+          recordMapVisit("portfolio");
+          if (activePortfolioKey === "skills" || activePortfolioKey === "projects") recordMapVisit(activePortfolioKey);
+          if (activePortfolioKey === "gallery") recordMapVisit("portfolio-gallery");
+        } else if (entry.target === cubeRef.current) recordMapVisit("cube");
+        else if (entry.target === mainTextRef.current && (activeSection === "about" || activeSection === "contact")) {
+          recordMapVisit(activeSection === "about" ? "about" : "contacts");
+        }
+      }
+    }, { rootMargin: "-20% 0px -20% 0px", threshold: 0 });
+    for (const target of [portfolioRef.current, cubeRef.current, mainTextRef.current]) if (target) observer.observe(target);
+    return () => observer.disconnect();
+  }, [contentLoading, activePortfolioKey, activeSection]);
 
   const handleMapDestination = useCallback((destination: MapDestination) => {
     if (destination === "about") handleAboutClick();

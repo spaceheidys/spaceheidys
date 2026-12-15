@@ -1,6 +1,7 @@
 # Project rules
 
 - Keep the site map as a body-portal overlay outside route scenes; use shared map events for navigation so closing never remounts scenes or resets audio, wallpapers, cube or cards, and preserve TARO's completed-spread gate.
+- Keep map room descriptions separate from navigation; session-local discoveries come from visible scenes and public overlays, and fast travel requires both a recorded visit and the existing entry gate so descriptions cannot unlock rooms.
 
 - Section content saves use one checked upsert and hydrate local state from its returned row; Site Music calls that save once so first-time keys cannot trigger duplicate inserts or reset the library.
 

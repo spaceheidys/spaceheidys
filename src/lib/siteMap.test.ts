@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canEnterMapNode, isMapNavButton, mapKeyAction } from "./siteMap";
+import { canEnterMapNode, canFastTravel, isMapNavButton, mapKeyAction, mapRoomFromLocation, readMapVisits, recordMapVisit } from "./siteMap";
 
 const key = (value: string) => ({ key: value, repeat: false, ctrlKey: false, metaKey: false, altKey: false });
 describe("site map controls", () => {
@@ -25,5 +25,28 @@ describe("site map controls", () => {
     expect(isMapNavButton({ key: "map", label: "MAP" })).toBe(true);
     expect(isMapNavButton({ key: "custom", label: "MAP" })).toBe(true);
     expect(isMapNavButton({ key: "gallery", label: "GALLERY" })).toBe(false);
+  });
+  it("allows fast travel only after the user has visited the room", () => {
+    expect(canFastTravel("radio", ["home"], false)).toBe(false);
+    expect(canFastTravel("radio", ["home", "radio"], false)).toBe(true);
+  });
+  it("never bypasses the full spread or reveals unknown rooms with fast travel", () => {
+    expect(canFastTravel("taro", ["taro"], false)).toBe(false);
+    expect(canFastTravel("taro", ["taro"], true)).toBe(true);
+    expect(canFastTravel("unknown-1", ["unknown-1"], true)).toBe(false);
+    expect(canFastTravel("unknown-2", ["unknown-2"], true)).toBe(false);
+  });
+  it("retains discovered rooms across map reopenings without duplicates", () => {
+    sessionStorage.clear();
+    recordMapVisit("home");
+    recordMapVisit("radio");
+    recordMapVisit("radio");
+    expect(readMapVisits()).toEqual(["home", "radio"]);
+    sessionStorage.clear();
+  });
+  it("recognizes public overlay rooms without unlocking hidden sectors", () => {
+    expect(mapRoomFromLocation("GNOME & CAT")).toBe("gnome");
+    expect(mapRoomFromLocation("TARO")).toBe("taro");
+    expect(mapRoomFromLocation("???")).toBeNull();
   });
 });
