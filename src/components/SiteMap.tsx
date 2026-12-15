@@ -189,8 +189,11 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
       {info && description && <motion.div className="absolute inset-0 z-10 bg-background/90 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.2 }} onClick={() => setInfo(null)}>
         <motion.section data-map-info role="dialog" aria-modal="true" aria-labelledby="map-room-title" aria-describedby="map-room-description" className="relative w-full max-w-[600px] max-h-[85svh] overflow-y-auto scrollbar-hide border border-foreground/40 bg-background p-6 sm:p-8" initial={{ y: reduced ? 0 : 12 }} animate={{ y: 0 }} onClick={event => event.stopPropagation()}>
           <Button variant="ghost" size="icon" aria-label="Close room information" onClick={() => setInfo(null)} className="absolute right-3 top-3 rounded-none hover:bg-secondary hover:text-foreground"><X /></Button>
-          <span className="text-[10px] text-muted-foreground">{description.japanese} {info.label}</span>
-          <h2 id="map-room-title" className="mt-5 pr-3 text-xl font-normal break-words">{description.path}</h2>
+          <h2 id="map-room-title" className="flex flex-wrap items-baseline gap-x-2 gap-y-1 pr-8 text-base font-normal sm:gap-x-6 sm:pr-10 sm:text-lg">
+            <span className="whitespace-nowrap text-muted-foreground">{description.japanese}</span>
+            <span className="whitespace-nowrap sm:tracking-[0.12em]">{info.label}</span>
+            <span className="whitespace-nowrap font-mono text-[10px] text-muted-foreground sm:text-xs">{description.path}</span>
+          </h2>
           <p id="map-room-description" className="mt-5 text-sm leading-7 text-foreground/75">{description.description}</p>
           {info.label === "EMAIL" && emailLink && !contactLoading && <p className="mt-4 text-sm text-muted-foreground break-all">{emailLink.slice(7)}</p>}
           <div className="mt-8 flex flex-wrap items-center gap-3">
