@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Restore cyan MAP hover and add a compose-email action above the map.
+- [x] Keep closing after travel and show quick-reopen M beside the up arrow after the first MAP opening.
+
 - [x] Match reference room information windows and remove the central map heading.
 - [x] Enable separate fast-travel arrows only for visited rooms; verify discovery and scene preservation.
 

@@ -6,6 +6,19 @@ export const SITE_MAP_VISIBILITY = "site-map-visibility";
 export const SITE_MAP_VISITED = "site-map-visited";
 export const SITE_MAP_INFO_CLOSE = "site-map-info-close";
 const VISITS_KEY = "site-map-visited-rooms";
+const OPENED_KEY = "site-map-opened";
+
+export function hasOpenedMap() {
+  try { return sessionStorage.getItem(OPENED_KEY) === "1"; } catch { return false; }
+}
+
+export function recordMapOpening() {
+  try { sessionStorage.setItem(OPENED_KEY, "1"); } catch { /* Session storage is optional. */ }
+}
+
+export function showMapShortcut(opened: boolean, open: boolean, publicPage: boolean) {
+  return opened && !open && publicPage;
+}
 
 export type MapDestination = "home" | "about" | "portfolio" | "cube" | "gallery" | "contacts" | "skills" | "projects" | "portfolio-gallery" | "taro" | "radio" | "gnome" | "scratch" | "secret-door" | "shop" | "wallpapers";
 
@@ -25,6 +38,12 @@ export function canEnterMapNode(id: string, taroReady: boolean) {
 
 export function canFastTravel(id: string, visited: readonly string[], taroReady: boolean) {
   return visited.includes(id) && canEnterMapNode(id, taroReady);
+}
+
+export function mapEmailLink(value: string) {
+  const address = value.trim().replace(/^mailto:/i, "");
+  if (!/^[^\s<>?&]+@[^\s<>?&]+\.[^\s<>?&]+$/.test(address)) return null;
+  return `mailto:${address}`;
 }
 
 export function readMapVisits(): string[] {

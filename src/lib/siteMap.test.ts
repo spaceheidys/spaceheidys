@@ -1,8 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { canEnterMapNode, canFastTravel, isMapNavButton, mapKeyAction, mapRoomFromLocation, readMapVisits, recordMapVisit } from "./siteMap";
+import { canEnterMapNode, canFastTravel, hasOpenedMap, isMapNavButton, mapEmailLink, mapKeyAction, mapRoomFromLocation, readMapVisits, recordMapOpening, recordMapVisit, showMapShortcut } from "./siteMap";
 
 const key = (value: string) => ({ key: value, repeat: false, ctrlKey: false, metaKey: false, altKey: false });
 describe("site map controls", () => {
+  it("shows quick-reopen M only after the first map opening and while the map is closed", () => {
+    expect(showMapShortcut(false, false, true)).toBe(false);
+    expect(showMapShortcut(true, false, true)).toBe(true);
+    expect(showMapShortcut(true, true, true)).toBe(false);
+    expect(showMapShortcut(true, false, false)).toBe(false);
+  });
+  it("remembers the first map opening across public-page navigation", () => {
+    sessionStorage.clear();
+    expect(hasOpenedMap()).toBe(false);
+    recordMapOpening();
+    expect(hasOpenedMap()).toBe(true);
+    sessionStorage.clear();
+  });
+  it("opens email composition for the configured contact address", () => {
+    expect(mapEmailLink("spaceheidys@gmail.com")).toBe("mailto:spaceheidys@gmail.com");
+    expect(mapEmailLink(" mailto:artist@example.com ")).toBe("mailto:artist@example.com");
+    expect(mapEmailLink("javascript:alert(1)")).toBeNull();
+    expect(mapEmailLink("artist@example.com?bcc=other@example.com")).toBeNull();
+  });
   it("M toggles and ESC closes only an open map", () => {
     expect(mapKeyAction(key("m"), false, false)).toBe("toggle");
     expect(mapKeyAction(key("M"), false, true)).toBe("toggle");

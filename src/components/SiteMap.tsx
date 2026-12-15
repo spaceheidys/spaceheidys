@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { SITE_MAP_INFO_CLOSE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_TOGGLE, SITE_MAP_VISIBILITY, SITE_MAP_VISITED, canFastTravel, mapKeyAction, mapRoomFromLocation, navigateFromMap, readMapVisits, recordMapVisit, type MapDestination } from "@/lib/siteMap";
+import { SITE_MAP_INFO_CLOSE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_TOGGLE, SITE_MAP_VISIBILITY, SITE_MAP_VISITED, canFastTravel, hasOpenedMap, mapEmailLink, mapKeyAction, mapRoomFromLocation, navigateFromMap, readMapVisits, recordMapOpening, recordMapVisit, showMapShortcut, type MapDestination } from "@/lib/siteMap";
 import { mapRoomInfo } from "@/lib/siteMapRooms";
+import { useSectionContent } from "@/hooks/useSectionContent";
 
 type Node = { id: MapDestination | "unknown-1" | "unknown-2" | "behance" | "twitch"; label: string; subtitle: string };
 const branches: { root: Node; children: Node[] }[] = [
@@ -41,6 +42,8 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
   const mysteryTimer = useRef<ReturnType<typeof setTimeout>>();
   const [social, setSocial] = useState<Record<string, string>>({});
   const [info, setInfo] = useState<Node | null>(null);
+  const { get: getContent, loading: contactLoading } = useSectionContent();
+  const emailLink = mapEmailLink(getContent("contact_email") || "spaceheidys@gmail.com");
 
   useEffect(() => {
     const dismiss = () => setInfo(null);
@@ -71,7 +74,7 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     const trap = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
       const scope = panel.current?.querySelector("[data-map-info]") ?? panel.current;
-      const buttons = Array.from(scope?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
+      const buttons = Array.from(scope?.querySelectorAll<HTMLElement>("button:not(:disabled),a[href]") ?? []);
       const first = buttons[0];
       const last = buttons[buttons.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
@@ -124,12 +127,12 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     return <div key={`${item.id}-${item.label}`} className={`site-map-room ${root ? "site-map-home-room" : ""}`} data-map-room={item.id} data-visited={visited.includes(item.id)}>
       <Button variant="outline" type="button" aria-label={item.label}
       data-map-node={item.id} data-locked={!available} onClick={() => unknown ? react(item.id) : setInfo(item)}
-      className={`site-map-node hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background focus-visible:ring-foreground ${root ? "site-map-root" : ""} ${unknown ? "site-map-locked" : ""} ${available ? "site-map-with-travel" : ""} ${mystery === item.id ? "site-map-mystery" : ""}`}>
+      className={`site-map-node hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:ring-accent ${root ? "site-map-root" : ""} ${unknown ? "site-map-locked" : ""} ${available ? "site-map-with-travel" : ""} ${mystery === item.id ? "site-map-mystery" : ""}`}>
       <span className="text-xs sm:text-sm font-normal tracking-[0.12em]">{item.label}</span>
       <span className="text-[10px] sm:text-xs text-muted-foreground font-normal">{item.subtitle}</span>
       {!available && <span aria-hidden="true" className="absolute right-2 top-2 text-[8px] text-muted-foreground">◇</span>}
       </Button>
-      {available && <Button variant="ghost" size="icon" aria-label={`Go to ${item.label}`} title={external ? `Open ${item.label}` : `Go to ${item.label}`} onClick={() => travel(item)} className="site-map-travel hover:bg-foreground hover:text-background focus-visible:ring-foreground">
+      {available && <Button variant="ghost" size="icon" aria-label={`Go to ${item.label}`} title={external ? `Open ${item.label}` : `Go to ${item.label}`} onClick={() => travel(item)} className="site-map-travel hover:bg-accent hover:text-accent-foreground focus-visible:ring-accent">
         {external ? <ArrowUpRight /> : <ArrowRight />}
       </Button>}
     </div>;
@@ -182,8 +185,10 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
           <span className="text-[10px] text-muted-foreground">{info.label}</span>
           <h2 id="map-room-title" className="mt-5 pr-3 text-xl font-normal break-words">{description.path}</h2>
           <p id="map-room-description" className="mt-5 text-sm leading-7 text-foreground/75">{description.description}</p>
+          {info.label === "EMAIL" && emailLink && !contactLoading && <p className="mt-4 text-sm text-muted-foreground break-all">{emailLink.slice(7)}</p>}
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button variant="outline" onClick={() => setInfo(null)} className="rounded-none hover:bg-secondary hover:text-foreground"><ArrowLeft /> Back to map</Button>
+            {info.label === "EMAIL" && emailLink && !contactLoading && <Button asChild variant="outline" className="rounded-none"><a href={emailLink}><Mail /> Write email</a></Button>}
             {infoTravel && <Button variant="outline" onClick={() => travel(info)} className="rounded-none hover:bg-secondary hover:text-foreground">{infoExternal ? <ArrowUpRight /> : <ArrowRight />} {infoExternal ? "Open" : "Go to room"}</Button>}
           </div>
         </motion.section>
@@ -195,11 +200,17 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
 /** Overlay, not a route: underlying scenes and audio remain mounted. */
 export default function SiteMap() {
   const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(hasOpenedMap);
   const location = useLocation();
   const navigate = useNavigate();
   const pending = useRef<MapDestination | null>(null);
   const [visited, setVisited] = useState<string[]>(readMapVisits);
   const publicPage = ["/", "/gallery", "/shop", "/secret"].includes(location.pathname);
+  useEffect(() => {
+    if (!open) return;
+    recordMapOpening();
+    setOpened(true);
+  }, [open]);
   useEffect(() => {
     const visit = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
@@ -244,7 +255,9 @@ export default function SiteMap() {
     window.addEventListener("keydown", keyboard, true);
     return () => { window.removeEventListener(SITE_MAP_TOGGLE, toggle); window.removeEventListener("keydown", keyboard, true); };
   }, [publicPage, open]);
-  return createPortal(<AnimatePresence onExitComplete={() => {
+  return createPortal(<>
+    {showMapShortcut(opened, open, publicPage) && <Button variant="outline" size="icon" aria-label="Open map" aria-keyshortcuts="M" title="サイトマップ MAP (M)" onClick={() => setOpen(true)} className="fixed bottom-6 right-[76px] sm:right-20 z-[450] h-10 w-10 rounded-none border-foreground/40 bg-background/90 text-foreground font-mono hover:bg-accent hover:text-accent-foreground">M</Button>}
+    <AnimatePresence onExitComplete={() => {
     const destination = pending.current;
     pending.current = null;
     if (!destination) return;
@@ -252,5 +265,5 @@ export default function SiteMap() {
     else navigate("/", { state: { mapDestination: destination } });
   }}>
     {open && publicPage && <MapOverlay key="site-map" visited={visited} close={() => { pending.current = null; setOpen(false); }} select={destination => { pending.current = destination; setOpen(false); }} />}
-  </AnimatePresence>, document.body);
+  </AnimatePresence></>, document.body);
 }
