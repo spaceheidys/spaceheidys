@@ -141,10 +141,10 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
       onMouseEnter={() => { if (!inspectable) setHovered(reactionId); }} onMouseLeave={() => setHovered(null)}
       onFocus={() => { if (!inspectable) setHovered(reactionId); }} onBlur={() => setHovered(null)}
       onClick={() => inspectable ? setInfo(item) : react(reactionId)}
-      className={`site-map-node focus-visible:ring-foreground hover:bg-card hover:text-foreground ${root ? "site-map-root" : ""} ${unknown ? "site-map-locked" : ""} ${available ? "site-map-with-travel" : ""}`}>
+      className={`site-map-node focus-visible:ring-foreground hover:bg-card hover:text-foreground ${root ? "site-map-root" : ""} ${unknown ? "site-map-locked" : ""} ${available ? "site-map-with-travel" : ""} ${!external && !visited.includes(item.id) ? "site-map-unvisited" : ""}`}>
       <span className={`text-xs sm:text-sm font-normal ${denied ? "site-map-mystery font-mono" : "tracking-[0.12em]"}`}>{denied ? "ACCESS DENIED" : item.label}</span>
       <span className={`text-[10px] sm:text-xs text-muted-foreground font-normal ${denied ? "site-map-mystery" : ""}`}>{denied ? unknown ? "" : "VISIT ROOM FIRST" : item.subtitle}</span>
-      {!available && <span aria-hidden="true" className="absolute right-2 top-2 text-[8px] text-muted-foreground">◇</span>}
+      {!available && <span aria-hidden="true" title="Hint coming soon" className="site-map-hint">?</span>}
       </Button>
       {available && <Button variant="ghost" size="icon" aria-label={`Go to ${item.label}`} title={external ? `Open ${item.label}` : `Go to ${item.label}`} onClick={() => travel(item)} className="site-map-travel focus-visible:ring-foreground hover:bg-card hover:text-foreground">
         {external ? <ArrowUpRight /> : <ArrowRight />}

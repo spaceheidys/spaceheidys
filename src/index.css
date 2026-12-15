@@ -290,3 +290,6 @@ html {
 }
 .wisdom-glitch { animation: wisdom-glitch 0.6s steps(2, end) 1; }
 @media (prefers-reduced-motion: reduce) { .wisdom-glitch { animation: none; } }
+
+.site-map-node.site-map-unvisited { background: hsl(var(--background)); overflow: visible; }
+.site-map-hint { position: absolute; top: -8px; right: -8px; width: 16px; height: 16px; border-radius: 9999px; border: 1px solid hsl(var(--foreground) / 0.55); background: hsl(var(--background)); color: hsl(var(--foreground) / 0.8); font-size: 10px; line-height: 14px; text-align: center; font-family: ui-monospace, monospace; }
