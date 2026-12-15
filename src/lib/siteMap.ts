@@ -27,6 +27,10 @@ export function canFastTravel(id: string, visited: readonly string[], taroReady:
   return visited.includes(id) && canEnterMapNode(id, taroReady);
 }
 
+export function canInspectMapRoom(id: string, visited: readonly string[], taroReady: boolean) {
+  return canFastTravel(id, visited, taroReady);
+}
+
 export function mapEmailLink(value: string) {
   const address = value.trim().replace(/^mailto:/i, "");
   if (!/^[^\s<>?&]+@[^\s<>?&]+\.[^\s<>?&]+$/.test(address)) return null;

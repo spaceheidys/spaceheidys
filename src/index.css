@@ -4,6 +4,9 @@
 @tailwind components;
 @tailwind utilities;
 
+.site-map-overlay { inset: 32px 90px; }
+@media (max-width: 767px) { .site-map-overlay { inset: 16px 12px; } }
+
 .site-map-node {
   position: relative;
   width: 100%;

@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Show glitch denial on unvisited MAP room hover/click and verify information unlocks only after a real visit.
+- [x] Inset MAP above the live site and keep it open during travel until explicitly closed.
+
 - [x] Use outline-only MAP hover and verify it against the reference.
 - [x] Add and verify saved MAIN Buttons font-size adjustment on desktop and mobile.
 

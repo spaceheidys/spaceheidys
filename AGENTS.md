@@ -1,7 +1,7 @@
 # Project rules
 
-- Keep the site map as a body-portal overlay outside route scenes; use shared map events for navigation so closing never remounts scenes or resets audio, wallpapers, cube or cards, and preserve TARO's completed-spread gate.
-- Keep map room descriptions separate from navigation; session-local discoveries come from visible scenes and public overlays, and fast travel requires both a recorded visit and the existing entry gate so descriptions cannot unlock rooms.
+- Keep the site map as an inset body-portal overlay outside route scenes and keep it mounted during travel; use shared map events for navigation so manual closing never remounts scenes or resets audio, wallpapers, cube or cards, and preserve TARO's completed-spread gate.
+- Keep map room descriptions separate from navigation; session-local discoveries come from visible scenes and public overlays. Internal room information and fast travel require a recorded visit and the existing entry gate; unvisited room hover/click shows a denial reaction without recording a visit, while external-link information remains independent.
 - MAP email composition uses the existing contact address and a validated mailto link inside the room information dialog; keep sending in the visitor's mail app rather than implying server-side delivery.
 - Keep map controls inside the map overlay header, with the M button beside CLOSE; do not mount a persistent map shortcut on public screens.
 - Store MAIN navigation typography in section content and share its bounded size resolver between the Buttons editor, desktop and mobile navigation so existing labels and ordering remain unchanged.

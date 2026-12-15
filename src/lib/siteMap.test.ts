@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { canEnterMapNode, canFastTravel, isMapNavButton, mapEmailLink, mapKeyAction, mapRoomFromLocation, readMapVisits, recordMapVisit } from "./siteMap";
+import { canEnterMapNode, canFastTravel, canInspectMapRoom, isMapNavButton, mapEmailLink, mapKeyAction, mapRoomFromLocation, readMapVisits, recordMapVisit } from "./siteMap";
 
 const key = (value: string) => ({ key: value, repeat: false, ctrlKey: false, metaKey: false, altKey: false });
 describe("site map controls", () => {
+  it("denies room information until the visitor has been in that room", () => {
+    expect(canInspectMapRoom("about", ["home"], false)).toBe(false);
+    expect(canInspectMapRoom("about", ["home", "about"], false)).toBe(true);
+  });
+  it("keeps unknown rooms and the completed-spread gate locked for information", () => {
+    expect(canInspectMapRoom("unknown-1", ["unknown-1"], true)).toBe(false);
+    expect(canInspectMapRoom("unknown-2", ["unknown-2"], true)).toBe(false);
+    expect(canInspectMapRoom("taro", ["taro"], false)).toBe(false);
+    expect(canInspectMapRoom("taro", ["taro"], true)).toBe(true);
+  });
   it("opens email composition for the configured contact address", () => {
     expect(mapEmailLink("spaceheidys@gmail.com")).toBe("mailto:spaceheidys@gmail.com");
     expect(mapEmailLink(" mailto:artist@example.com ")).toBe("mailto:artist@example.com");
