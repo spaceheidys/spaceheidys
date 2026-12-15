@@ -109,7 +109,7 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
   function react(id: string) {
     clearTimeout(mysteryTimer.current);
     setMystery(id);
-    mysteryTimer.current = setTimeout(() => setMystery(null), 600);
+    mysteryTimer.current = setTimeout(() => setMystery(null), 200);
   }
   function travel(item: Node) {
     if (item.id === "behance" || item.id === "twitch") {
