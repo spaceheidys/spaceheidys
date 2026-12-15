@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Add third-click MAP interference and fourth-click glitch closing for the same denied room; verify desktop, mobile and reopening.
+
 - [x] Delay the public MAP button until the bottom copyright is reached, retaining CMS visibility.
 - [x] Verify first discovery and continued availability in desktop and mobile menus.
 

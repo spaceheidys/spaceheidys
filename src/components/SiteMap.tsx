@@ -10,6 +10,7 @@ import { mapRoomInfo } from "@/lib/siteMapRooms";
 import { useSectionContent } from "@/hooks/useSectionContent";
 import MapAchievements from "@/components/MapAchievements";
 import { ACHIEVEMENTS_UPDATED, readAchievements } from "@/lib/achievements";
+import { nextMapDenial, type MapDenialSequence } from "@/lib/siteMap";
 
 type Node = { id: MapDestination | "unknown-1" | "unknown-2" | "behance" | "twitch"; label: string; subtitle: string };
 const branches: { root: Node; children: Node[] }[] = [
@@ -41,6 +42,9 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
   const [mystery, setMystery] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const mysteryTimer = useRef<ReturnType<typeof setTimeout>>();
+  const denialSequence = useRef<MapDenialSequence | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>();
+  const [glitch, setGlitch] = useState<"idle" | "active" | "closing">("idle");
   const [social, setSocial] = useState<Record<string, string>>({});
   const [info, setInfo] = useState<Node | null>(null);
   const [category, setCategory] = useState<"map" | "achievements">("map");
@@ -105,6 +109,7 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     return () => {
       alive = false;
       clearTimeout(mysteryTimer.current);
+      clearTimeout(closeTimer.current);
       window.removeEventListener(SITE_MAP_STATE, state);
       document.removeEventListener("keydown", trap);
       if (root) root.inert = previousInert;
@@ -114,6 +119,15 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
   }, []);
 
   function react(id: string) {
+    if (glitch === "closing") return;
+    const next = nextMapDenial(denialSequence.current, id);
+    denialSequence.current = next;
+    if (next.effect === "close") {
+      setGlitch("closing");
+      closeTimer.current = setTimeout(close, reduced ? 0 : 240);
+    } else {
+      setGlitch(next.effect === "glitch" ? "active" : "idle");
+    }
     clearTimeout(mysteryTimer.current);
     setMystery(id);
     mysteryTimer.current = setTimeout(() => setMystery(null), 200);
@@ -140,7 +154,11 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
       data-map-node={item.id} data-locked={!available} data-map-denied={denied}
       onMouseEnter={() => { if (!inspectable) setHovered(reactionId); }} onMouseLeave={() => setHovered(null)}
       onFocus={() => { if (!inspectable) setHovered(reactionId); }} onBlur={() => setHovered(null)}
-      onClick={() => inspectable ? setInfo(item) : react(reactionId)}
+      onClick={() => {
+        if (glitch === "closing") return;
+        if (inspectable) { denialSequence.current = null; setGlitch("idle"); setInfo(item); }
+        else react(reactionId);
+      }}
       className={`site-map-node focus-visible:ring-foreground hover:bg-card hover:text-foreground ${root ? "site-map-root" : ""} ${unknown ? "site-map-locked" : ""} ${available ? "site-map-with-travel" : ""} ${!external && !visited.includes(item.id) ? "site-map-unvisited" : ""}`}>
       <span className={`text-xs sm:text-sm font-normal ${denied ? "site-map-mystery font-mono" : "tracking-[0.12em]"}`}>{denied ? "ACCESS DENIED" : item.label}</span>
       <span className={`text-[10px] sm:text-xs text-muted-foreground font-normal ${denied ? "site-map-mystery" : ""}`}>{denied ? unknown ? "" : "VISIT ROOM FIRST" : item.subtitle}</span>
@@ -156,8 +174,8 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
   const infoExternal = info?.id === "behance" || info?.id === "twitch";
   const infoTravel = info ? infoExternal ? !!social[info.id] : canFastTravel(info.id, visited, taroReady) : false;
 
-  return <motion.div ref={panel} role="dialog" aria-modal="true" aria-label="Site map" data-site-map="open"
-    className="site-map-overlay fixed z-[1000] border border-foreground/30 bg-background text-foreground overflow-y-auto overscroll-contain scrollbar-hide"
+  return <motion.div ref={panel} role="dialog" aria-modal="true" aria-label="Site map" data-site-map="open" data-map-glitch={glitch}
+    className={`site-map-overlay ${glitch !== "idle" ? "site-map-glitch" : ""} ${glitch === "closing" ? "site-map-glitch-closing" : ""} fixed z-[1000] border border-foreground/30 bg-background text-foreground overflow-y-auto overscroll-contain scrollbar-hide`}
     initial={{ opacity: 0, y: reduced ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -10 }}
     transition={{ duration: reduced ? 0 : 0.32 }}>
     <div className="mx-auto min-h-full w-full max-w-[1500px] px-4 py-5 sm:px-8 sm:py-8 lg:px-12 flex flex-col">

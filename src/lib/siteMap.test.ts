@@ -1,8 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { canEnterMapNode, canFastTravel, canInspectMapRoom, isMapNavButton, isPublicNavButtonVisible, readMapNavDiscovery, recordMapNavDiscovery, mapEmailLink, mapKeyAction, mapRoomFromLocation, readMapVisits, recordMapVisit } from "./siteMap";
+import { nextMapDenial, canEnterMapNode, canFastTravel, canInspectMapRoom, isMapNavButton, isPublicNavButtonVisible, readMapNavDiscovery, recordMapNavDiscovery, mapEmailLink, mapKeyAction, mapRoomFromLocation, readMapVisits, recordMapVisit } from "./siteMap";
 
 const key = (value: string) => ({ key: value, repeat: false, ctrlKey: false, metaKey: false, altKey: false });
 describe("site map controls", () => {
+  it("starts whole-map glitch on the third click on the same denied button", () => {
+    const first = nextMapDenial(null, "about-ABOUT");
+    const second = nextMapDenial(first, "about-ABOUT");
+    expect(first.effect).toBe("denied");
+    expect(second.effect).toBe("denied");
+    expect(nextMapDenial(second, "about-ABOUT")).toMatchObject({ clicks: 3, effect: "glitch" });
+  });
+  it("closes with glitch on the fourth click on the same denied button", () => {
+    expect(nextMapDenial({ room: "about-ABOUT", clicks: 3 }, "about-ABOUT")).toMatchObject({ clicks: 4, effect: "close" });
+  });
+  it("restarts the count when clicking a different denied button", () => {
+    expect(nextMapDenial({ room: "contacts-CONTACTS", clicks: 3 }, "contacts-EMAIL")).toMatchObject({ clicks: 1, effect: "denied" });
+  });
   it("shows MAP only after reaching the copyright footer", () => {
     const button = { key: "map", label: "MAP", is_visible: true };
     expect(isPublicNavButtonVisible(button, false)).toBe(false);

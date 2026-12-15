@@ -5,6 +5,12 @@ export const SITE_MAP_STATE = "site-map-state";
 export const SITE_MAP_VISIBILITY = "site-map-visibility";
 export const SITE_MAP_VISITED = "site-map-visited";
 export const SITE_MAP_INFO_CLOSE = "site-map-info-close";
+export type MapDenialSequence = { room: string; clicks: number };
+
+export function nextMapDenial(previous: MapDenialSequence | null, room: string) {
+  const clicks = previous?.room === room ? Math.min(previous.clicks + 1, 4) : 1;
+  return { room, clicks, effect: clicks >= 4 ? "close" as const : clicks === 3 ? "glitch" as const : "denied" as const };
+}
 const VISITS_KEY = "site-map-visited-rooms";
 const NAV_DISCOVERY_KEY = "site-map-footer-reached";
 
