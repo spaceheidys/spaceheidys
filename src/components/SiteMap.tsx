@@ -138,7 +138,7 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     const inspectable = external || canInspectMapRoom(item.id, visited, taroReady);
     const reactionId = `${item.id}-${item.label}`;
     const denied = !inspectable && (hovered === reactionId || mystery === reactionId);
-    return <div key={`${item.id}-${item.label}`} className={`site-map-room ${root ? "site-map-home-room" : ""}`} data-map-room={item.id} data-visited={visited.includes(item.id)}>
+    return <div key={`${item.id}-${item.label}`} className={`site-map-room ${!external && !visited.includes(item.id) ? "opacity-80" : "opacity-100"} ${root ? "site-map-home-room" : ""}`} data-map-room={item.id} data-visited={visited.includes(item.id)}>
       <Button variant="outline" type="button" aria-label={item.label}
       data-map-node={item.id} data-locked={!available} data-map-denied={denied}
       onMouseEnter={() => { if (!inspectable) setHovered(reactionId); }} onMouseLeave={() => setHovered(null)}
