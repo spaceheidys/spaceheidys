@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { SITE_MAP_INFO_CLOSE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_TOGGLE, SITE_MAP_VISIBILITY, SITE_MAP_VISITED, canFastTravel, hasOpenedMap, mapEmailLink, mapKeyAction, mapRoomFromLocation, navigateFromMap, readMapVisits, recordMapOpening, recordMapVisit, showMapShortcut, type MapDestination } from "@/lib/siteMap";
+import { SITE_MAP_INFO_CLOSE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_TOGGLE, SITE_MAP_VISIBILITY, SITE_MAP_VISITED, canFastTravel, mapEmailLink, mapKeyAction, mapRoomFromLocation, navigateFromMap, readMapVisits, recordMapVisit, type MapDestination } from "@/lib/siteMap";
 import { mapRoomInfo } from "@/lib/siteMapRooms";
 import { useSectionContent } from "@/hooks/useSectionContent";
 
@@ -34,10 +34,8 @@ const branches: { root: Node; children: Node[] }[] = [
 
 function MapOverlay({ close, select, visited }: { close: () => void; select: (destination: MapDestination) => void; visited: string[] }) {
   const reduced = useReducedMotion();
-  const location = useLocation();
   const panel = useRef<HTMLDivElement>(null);
   const [taroReady, setTaroReady] = useState(false);
-  const [current, setCurrent] = useState(location.pathname === "/" ? "HOME" : location.pathname.slice(1).toUpperCase());
   const [mystery, setMystery] = useState<string | null>(null);
   const mysteryTimer = useRef<ReturnType<typeof setTimeout>>();
   const [social, setSocial] = useState<Record<string, string>>({});
@@ -67,9 +65,8 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     if (root) root.inert = true;
     panel.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
     const state = (event: Event) => {
-      const detail = (event as CustomEvent<{ taroReady?: boolean; current?: string }>).detail;
+      const detail = (event as CustomEvent<{ taroReady?: boolean }>).detail;
       if (typeof detail?.taroReady === "boolean") setTaroReady(detail.taroReady);
-      if (detail?.current) setCurrent(detail.current);
     };
     const trap = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
@@ -149,11 +146,11 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     <div className="mx-auto min-h-full w-full max-w-[1500px] px-4 py-5 sm:px-8 sm:py-8 lg:px-12 flex flex-col">
       <header className="relative flex items-center justify-between gap-3 border-b border-foreground/30 pb-5 sm:pb-7">
         <Button variant="ghost" onClick={close} className="rounded-none px-0 text-[10px] sm:text-xs hover:bg-transparent hover:text-foreground text-muted-foreground">サイトマップ MAP</Button>
-        <Button variant="ghost" aria-label="Close map" onClick={close} className="rounded-none px-2 text-[10px] sm:text-xs text-foreground/70 hover:bg-secondary hover:text-foreground"><X /> <span>CLOSE</span></Button>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" aria-label="Close map with M" aria-keyshortcuts="M" title="サイトマップ MAP (M)" onClick={close} className="rounded-none px-2 text-[10px] sm:text-xs text-foreground/70 hover:bg-secondary hover:text-foreground font-mono">[ M ]</Button>
+          <Button variant="ghost" aria-label="Close map" onClick={close} className="rounded-none px-2 text-[10px] sm:text-xs text-foreground/70 hover:bg-secondary hover:text-foreground"><X /> <span>CLOSE</span></Button>
+        </div>
       </header>
-      <div className="flex justify-between py-4 text-[9px] sm:text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
-        <span>SPACEHEIDYS.COM</span><span>● {current}</span>
-      </div>
       <main className="site-map-tree flex-1">
         <div className="site-map-home">{node({ id: "home", label: "HOME", subtitle: "Main page" }, true)}</div>
         <div className="site-map-branches">
@@ -200,17 +197,11 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
 /** Overlay, not a route: underlying scenes and audio remain mounted. */
 export default function SiteMap() {
   const [open, setOpen] = useState(false);
-  const [opened, setOpened] = useState(hasOpenedMap);
   const location = useLocation();
   const navigate = useNavigate();
   const pending = useRef<MapDestination | null>(null);
   const [visited, setVisited] = useState<string[]>(readMapVisits);
   const publicPage = ["/", "/gallery", "/shop", "/secret"].includes(location.pathname);
-  useEffect(() => {
-    if (!open) return;
-    recordMapOpening();
-    setOpened(true);
-  }, [open]);
   useEffect(() => {
     const visit = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
@@ -256,7 +247,6 @@ export default function SiteMap() {
     return () => { window.removeEventListener(SITE_MAP_TOGGLE, toggle); window.removeEventListener("keydown", keyboard, true); };
   }, [publicPage, open]);
   return createPortal(<>
-    {showMapShortcut(opened, open, publicPage) && <Button variant="outline" size="icon" aria-label="Open map" aria-keyshortcuts="M" title="サイトマップ MAP (M)" onClick={() => setOpen(true)} className="fixed bottom-6 right-[76px] sm:right-20 z-[450] h-10 w-10 rounded-none border-foreground/40 bg-background/90 text-foreground font-mono hover:bg-accent hover:text-accent-foreground">M</Button>}
     <AnimatePresence onExitComplete={() => {
     const destination = pending.current;
     pending.current = null;

@@ -37,3 +37,5 @@
 - [x] Verify achievement rules, signed-in admin display, and the mobile LVLUP entry banner.
 
 - [x] Show the Japanese room label before its name in the map information window.
+
+- [x] Move the M control into the map header beside CLOSE and drop the public-screen shortcut and the address/room line.
