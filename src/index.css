@@ -52,7 +52,7 @@
 .site-map-secret-line { flex: 1; min-width: 20px; border-top: 1px dashed hsl(var(--foreground) / 0.4); }
 .site-map-locked { color: hsl(var(--muted-foreground)); }
 .site-map-locked:hover { color: hsl(var(--muted-foreground)); background: hsl(var(--card)); }
-.site-map-mystery { animation: cube-glitch 0.18s steps(2) 5; border-color: hsl(var(--foreground)); }
+.site-map-mystery { animation: cube-glitch 0.15s steps(2) 4; border-color: hsl(var(--foreground)); }
 @media (max-width: 767px) {
   .site-map-home { width: 50%; margin-bottom: 40px; }
   .site-map-home::after { height: 24px; }

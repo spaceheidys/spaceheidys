@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Keep the MAP denial glitch between 0.5 and 1 second and verify it on hover and click.
+
 - [x] Show glitch denial on unvisited MAP room hover/click and verify information unlocks only after a real visit.
 - [x] Inset MAP above the live site and keep it open during travel until explicitly closed.
 
