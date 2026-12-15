@@ -7,6 +7,7 @@ import PortfolioCard from "@/components/PortfolioCard";
 import { Button } from "@/components/ui/button";
 import { useSoundContext } from "@/contexts/SoundContext";
 import { CARD_SLOTS, isCardDrag, placeSpreadCard, turnSpreadCard, spreadFull, spreadComplete, type CardSlot, type CardSpread } from "@/lib/cardSpread";
+import { SITE_MAP_NAVIGATE, type MapDestination } from "@/lib/siteMap";
 
 type Props = ComponentProps<typeof PortfolioCard>;
 const positions = {
@@ -34,6 +35,15 @@ export default function PortfolioCardSpread(props: Props) {
   const full = spreadFull(spread);
   const complete = spreadComplete(spread);
   const placedCount = CARD_SLOTS.filter(slot => spread[slot]).length;
+  useEffect(() => {
+    const select = (event: Event) => {
+      const destination = (event as CustomEvent<MapDestination>).detail;
+      if (destination === "taro" && full && !complete) setTaroOpen(true);
+      else if (destination !== "taro") setTaroOpen(false);
+    };
+    window.addEventListener(SITE_MAP_NAVIGATE, select);
+    return () => window.removeEventListener(SITE_MAP_NAVIGATE, select);
+  }, [full, complete]);
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("card-spread-count", { detail: placedCount }));
   }, [placedCount]);

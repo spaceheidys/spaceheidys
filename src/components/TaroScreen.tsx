@@ -16,7 +16,7 @@ export default function TaroScreen({ onClose }: { onClose: () => void }) {
   const isVideo = /\.(mp4|webm|mov|ogg)(\?|$)/i.test(bg);
   const audioUrl = get("taro_bg_audio_on") === "1" ? get("taro_bg_audio_url") : "";
   return createPortal(
-    <motion.div className="fixed inset-0 z-[300] bg-background overflow-hidden overscroll-none" aria-label="TARO screen"
+    <motion.div className="fixed inset-0 z-[300] bg-background overflow-hidden overscroll-none" aria-label="TARO screen" data-map-location="TARO"
       initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}>
       {bg && (isVideo
         ? <video src={bg} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover" />

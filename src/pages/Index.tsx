@@ -1,6 +1,6 @@
 import Achievement from "@/components/Achievement";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
@@ -26,6 +26,7 @@ import MainTextSection from "@/pages/IndexPage/MainTextSection";
 import PortfolioSection from "@/pages/IndexPage/PortfolioSection";
 import CubeSection from "@/pages/IndexPage/CubeSection";
 import SEO from "@/components/SEO";
+import { SITE_MAP_NAVIGATE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_VISIBILITY, isMapNavButton, toggleSiteMap, type MapDestination } from "@/lib/siteMap";
 
 const DEFAULT_BG_OPTIONS = [lostInTime01, lostInTime02, lostInTime03];
 
@@ -40,6 +41,9 @@ const getTimeOfDay = (date = new Date()): TimeOfDay => {
 
 const Index = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [mapOpen, setMapOpen] = useState(false);
+  const mapSpreadCount = useRef(0);
   const isMobile = useIsMobile();
   const [loading, setLoading] = useState(() => !sessionStorage.getItem("loaded"));
   const [loadProgress, setLoadProgress] = useState(0);
@@ -134,10 +138,10 @@ const Index = () => {
   }, [wallpaperPool, pickWallpaper]);
 
   useEffect(() => {
-    if (!rotateEnabled || wallpaperPool.length < 2) return;
+    if (mapOpen || !rotateEnabled || wallpaperPool.length < 2) return;
     const id = setInterval(() => setActiveWallpaper((cur) => pickWallpaper(wallpaperPool, cur)), rotateInterval * 1000);
     return () => clearInterval(id);
-  }, [rotateEnabled, rotateInterval, wallpaperPool, pickWallpaper]);
+  }, [mapOpen, rotateEnabled, rotateInterval, wallpaperPool, pickWallpaper]);
 
   const siteMusicEnabled = !contentLoading && getContent("site_music_enabled") !== "false";
 
@@ -455,13 +459,59 @@ const Index = () => {
   const goToShop = useCallback(() => navigate("/shop"), [navigate]);
   const goToGallery = useCallback(() => navigate("/gallery"), [navigate]);
 
+  const handleMapDestination = useCallback((destination: MapDestination) => {
+    if (destination === "about") handleAboutClick();
+    else if (destination === "contacts") handleContactClick();
+    else if (destination === "gallery") goToGallery();
+    else if (destination === "shop") goToShop();
+    else if (destination === "secret-door") openSecretDoor();
+    else if (["cube", "radio", "gnome", "scratch"].includes(destination)) scrollToCube();
+    else if (["skills", "projects", "portfolio-gallery"].includes(destination)) {
+      setThirdCardFlipped(false);
+      setActivePortfolioKey(destination === "portfolio-gallery" ? "gallery" : destination as PortfolioMenuKey);
+      scrollToPortfolio();
+    } else if (destination === "portfolio" || destination === "taro") scrollToPortfolio();
+    else if (destination === "home" || destination === "wallpapers") window.scrollTo({ top: 0, behavior: "smooth" });
+    setNewScreenOpen(false);
+  }, [handleAboutClick, handleContactClick, goToGallery, goToShop, openSecretDoor, scrollToCube, scrollToPortfolio]);
+
+  useEffect(() => {
+    const select = (event: Event) => handleMapDestination((event as CustomEvent<MapDestination>).detail);
+    const count = (event: Event) => { mapSpreadCount.current = Number((event as CustomEvent).detail) || 0; };
+    const visibility = (event: Event) => setMapOpen((event as CustomEvent<boolean>).detail);
+    const query = () => {
+      const overlays = document.querySelectorAll<HTMLElement>("[data-map-location]");
+      const current = overlays[overlays.length - 1]?.dataset.mapLocation || (portfolioInView ? "PORTFOLIO" : inHero ? "HOME" : "CUBE");
+      window.dispatchEvent(new CustomEvent(SITE_MAP_STATE, { detail: { taroReady: mapSpreadCount.current === 3, current } }));
+    };
+    window.addEventListener(SITE_MAP_NAVIGATE, select);
+    window.addEventListener("card-spread-count", count);
+    window.addEventListener(SITE_MAP_QUERY, query);
+    window.addEventListener(SITE_MAP_VISIBILITY, visibility);
+    return () => {
+      window.removeEventListener(SITE_MAP_NAVIGATE, select);
+      window.removeEventListener("card-spread-count", count);
+      window.removeEventListener(SITE_MAP_QUERY, query);
+      window.removeEventListener(SITE_MAP_VISIBILITY, visibility);
+    };
+  }, [handleMapDestination, portfolioInView, inHero]);
+
+  useEffect(() => {
+    const destination = location.state?.mapDestination as MapDestination | undefined;
+    if (!destination || contentLoading) return;
+    navigate("/", { replace: true, state: null });
+    // The home scenes are now mounted and can handle the same destination event.
+    window.dispatchEvent(new CustomEvent(SITE_MAP_NAVIGATE, { detail: destination }));
+  }, [location.state, contentLoading, navigate]);
+
   const actionMap = useMemo<Record<string, () => void>>(() => ({
     about: handleAboutClick,
     portfolio: scrollToPortfolio,
     gallery: goToGallery,
     cube: scrollToCube,
     contacts: handleContactClick,
-  }), [handleAboutClick, scrollToPortfolio, goToGallery, scrollToCube, handleContactClick]);
+    ...Object.fromEntries(navButtons.filter(isMapNavButton).map(button => [button.key, toggleSiteMap])),
+  }), [handleAboutClick, scrollToPortfolio, goToGallery, scrollToCube, handleContactClick, navButtons]);
 
   const bellSoundMuted = getContent("audio_bell_sound_muted") === "true";
   const bellSoundUrl = getContent("audio_bell_sound") || undefined;
@@ -659,7 +709,7 @@ const Index = () => {
                 <motion.a
                   key={b.id}
                   onClick={() => {
-                    if (!muted && siteMusicEnabled && !bellSoundMuted) {
+                    if (!isMapNavButton(b) && !muted && siteMusicEnabled && !bellSoundMuted) {
                       new Audio(bellSoundUrl || "/audio/bell-sounds.mp3").play().catch(() => {});
                     }
                     actionMap[b.key]?.();

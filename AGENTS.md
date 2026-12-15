@@ -1,5 +1,7 @@
 # Project rules
 
+- Keep the site map as a body-portal overlay outside route scenes; use shared map events for navigation so closing never remounts scenes or resets audio, wallpapers, cube or cards, and preserve TARO's completed-spread gate.
+
 - Section content saves use one checked upsert and hydrate local state from its returned row; Site Music calls that save once so first-time keys cannot trigger duplicate inserts or reset the library.
 
 - Active background XHR uploads must call the shared image optimization chooser before starting the upload; the storage upload interceptor does not cover XHR.

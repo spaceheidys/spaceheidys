@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { SoundProvider } from "@/contexts/SoundContext";
 import ImageOptimizeDialog from "@/components/ImageOptimizeDialog";
+import SiteMap from "@/components/SiteMap";
 import { installUploadOptimizer } from "@/lib/imageOptimize";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -66,7 +67,7 @@ const App = () => {
         <Sonner />
         <ImageOptimizeDialog />
         <BrowserRouter>
-
+          <SiteMap />
 
           <Suspense fallback={<PageLoader />}>
             <Routes>

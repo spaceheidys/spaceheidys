@@ -1,5 +1,6 @@
 import Achievement from "@/components/Achievement";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { SITE_MAP_VISIBILITY } from "@/lib/siteMap";
 import TaroCell from "./TaroCell";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
@@ -14,6 +15,12 @@ export default function TaroGrid({ get }: { get: (key: string) => string }) {
   const opacity = Number.isFinite(raw) && get("taro_grid_opacity") !== "" ? Math.min(100, Math.max(0, raw)) / 100 : 0.05;
   const [open, setOpen] = useState<string | null>(null);
   const [fall, setFall] = useState<number | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  useEffect(() => {
+    const visibility = (event: Event) => setMapOpen((event as CustomEvent<boolean>).detail);
+    window.addEventListener(SITE_MAP_VISIBILITY, visibility);
+    return () => window.removeEventListener(SITE_MAP_VISIBILITY, visibility);
+  }, []);
   const col = fall === null ? 1 : fall % 3;
   const reducedMotion = useReducedMotion();
   const gridSize = "w-[min(80vmin,calc(100%_-_112px),calc(100svh_-_64px))] aspect-square grid grid-cols-3 grid-rows-3 gap-[clamp(8px,3vmin,32px)]";
@@ -24,14 +31,14 @@ export default function TaroGrid({ get }: { get: (key: string) => string }) {
           {Array.from({ length: TARO_CELLS }, (_, i) => {
             const img = get(taroCellKey(i));
             return (
-              <TaroCell key={i} index={i} opacity={opacity} active={fall === null && open === null} onClick={() => img && setOpen(img)} onFall={setFall} />
+              <TaroCell key={i} index={i} opacity={opacity} active={!mapOpen && fall === null && open === null} onClick={() => img && setOpen(img)} onFall={setFall} />
             );
           })}
         </div>
       </div>
       <AnimatePresence>
         {fall !== null && (
-          <motion.div key="secret" className="absolute inset-0 z-30 bg-background overflow-hidden"
+          <motion.div key="secret" className="absolute inset-0 z-30 bg-background overflow-hidden" data-map-location="???"
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ duration: 1.2, ease: [0.6, 0, 0.3, 1] }}>
             <Achievement zone="taro_hidden" active />
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

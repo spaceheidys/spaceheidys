@@ -8,6 +8,7 @@ import Achievement from "@/components/Achievement";
 import { useSectionContent } from "@/hooks/useSectionContent";
 import { supabase } from "@/integrations/supabase/client";
 import ScratchReveal from "@/components/ScratchReveal";
+import { SITE_MAP_NAVIGATE, type MapDestination } from "@/lib/siteMap";
 
 interface ScreenAudioProps {
   url: string;
@@ -175,6 +176,16 @@ const CubeSection = forwardRef<HTMLDivElement, CubeSectionProps>(({ footerText, 
   const [nextOpen, setNextOpen] = useState(false);
   const [subOpen, setSubOpen] = useState<0 | 1 | 2>(0);
   const [lvlupMuted, setLvlupMuted] = useState(false);
+  useEffect(() => {
+    const select = (event: Event) => {
+      const destination = (event as CustomEvent<MapDestination>).detail;
+      const screen = destination === "gnome" ? 1 : destination === "scratch" ? 2 : 0;
+      setSubOpen(screen);
+      setNextOpen(["radio", "gnome", "scratch"].includes(destination));
+    };
+    window.addEventListener(SITE_MAP_NAVIGATE, select);
+    return () => window.removeEventListener(SITE_MAP_NAVIGATE, select);
+  }, []);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const messageHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const messageShowTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -341,6 +352,7 @@ const CubeSection = forwardRef<HTMLDivElement, CubeSectionProps>(({ footerText, 
           <AnimatePresence>
             {nextOpen && (
               <motion.div
+                data-map-location="RADIO ROOM"
                 className="fixed inset-0 z-[300] bg-black overflow-hidden"
                 initial={{ opacity: 0, x: 60 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -407,6 +419,7 @@ const CubeSection = forwardRef<HTMLDivElement, CubeSectionProps>(({ footerText, 
           <AnimatePresence>
             {subOpen > 0 && (
               <motion.div
+                data-map-location={subOpen === 1 ? "GNOME & CAT" : "SCRATCH ART"}
                 key={subOpen}
                 className="fixed inset-0 z-[350] bg-black overflow-hidden"
                 initial={{ opacity: 0, x: 60 }}

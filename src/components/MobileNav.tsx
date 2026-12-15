@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Volume2, VolumeX } from "lucide-react";
 import { useSoundContext } from "@/contexts/SoundContext";
 import type { NavButton } from "@/hooks/useNavButtons";
+import { isMapNavButton } from "@/lib/siteMap";
 
 interface MobileNavProps {
   onSecretDoor: () => void;
@@ -72,7 +73,10 @@ const MobileNav = ({
             {visibleButtons.map((btn) => (
               <button
                 key={btn.id}
-                onClick={() => handleClick(actionMap[btn.key] || (() => {}))}
+                onClick={() => {
+                  if (isMapNavButton(btn)) { actionMap[btn.key]?.(); setOpen(false); }
+                  else handleClick(actionMap[btn.key] || (() => {}));
+                }}
                 className="text-sm tracking-[0.2em] uppercase text-foreground/70 hover:text-foreground transition-colors font-display"
               >
                 {btn.label_jp} / {btn.label}
