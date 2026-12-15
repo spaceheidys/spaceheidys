@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { SITE_MAP_INFO_CLOSE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_TOGGLE, SITE_MAP_VISIBILITY, SITE_MAP_VISITED, canFastTravel, canInspectMapRoom, mapEmailLink, mapKeyAction, mapRoomFromLocation, navigateFromMap, readMapVisits, recordMapVisit, type MapDestination } from "@/lib/siteMap";
 import { mapRoomInfo } from "@/lib/siteMapRooms";
 import { useSectionContent } from "@/hooks/useSectionContent";
+import MapAchievements from "@/components/MapAchievements";
+import { ACHIEVEMENTS_UPDATED, readAchievements } from "@/lib/achievements";
 
 type Node = { id: MapDestination | "unknown-1" | "unknown-2" | "behance" | "twitch"; label: string; subtitle: string };
 const branches: { root: Node; children: Node[] }[] = [
@@ -41,8 +43,16 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
   const mysteryTimer = useRef<ReturnType<typeof setTimeout>>();
   const [social, setSocial] = useState<Record<string, string>>({});
   const [info, setInfo] = useState<Node | null>(null);
+  const [category, setCategory] = useState<"map" | "achievements">("map");
+  const [unlocked, setUnlocked] = useState(readAchievements);
   const { get: getContent, loading: contactLoading } = useSectionContent();
   const emailLink = mapEmailLink(getContent("contact_email") || "spaceheidys@gmail.com");
+
+  useEffect(() => {
+    const update = (event: Event) => setUnlocked((event as CustomEvent<string[]>).detail);
+    window.addEventListener(ACHIEVEMENTS_UPDATED, update);
+    return () => window.removeEventListener(ACHIEVEMENTS_UPDATED, update);
+  }, []);
 
   useEffect(() => {
     const dismiss = () => setInfo(null);
@@ -154,14 +164,18 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     initial={{ opacity: 0, y: reduced ? 0 : 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -10 }}
     transition={{ duration: reduced ? 0 : 0.32 }}>
     <div className="mx-auto min-h-full w-full max-w-[1500px] px-4 py-5 sm:px-8 sm:py-8 lg:px-12 flex flex-col">
-      <header className="relative flex items-center justify-between gap-3 border-b border-foreground/30 pb-5 sm:pb-7">
-        <Button variant="ghost" onClick={close} className="rounded-none px-0 text-[10px] sm:text-xs hover:bg-transparent hover:text-foreground text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0">サイトマップ MAP</Button>
+      <header className="relative flex flex-wrap items-center justify-between gap-3 border-b border-foreground/30 pb-5 sm:pb-7">
+        <div role="tablist" aria-label="Map categories" className="flex items-center gap-4 sm:gap-7">
+          <Button id="map-tab" role="tab" aria-selected={category === "map"} aria-controls="map-panel" variant="ghost" onClick={() => { setInfo(null); setCategory("map"); }} className={`rounded-none border-b px-0 text-[10px] sm:text-xs hover:bg-transparent hover:text-foreground focus-visible:ring-0 focus-visible:ring-offset-0 ${category === "map" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}>サイトマップ MAP</Button>
+          <Button id="map-achievements-tab" role="tab" aria-selected={category === "achievements"} aria-controls="map-achievements-panel" variant="ghost" onClick={() => { setInfo(null); setCategory("achievements"); }} className={`rounded-none border-b px-0 text-[10px] sm:text-xs hover:bg-transparent hover:text-foreground focus-visible:ring-0 focus-visible:ring-offset-0 ${category === "achievements" ? "border-foreground text-foreground" : "border-transparent text-muted-foreground"}`}>ACHIEVEMENTS</Button>
+        </div>
         <div className="flex items-center gap-1">
           <Button variant="ghost" aria-label="Close map with M" aria-keyshortcuts="M" title="サイトマップ MAP (M)" onClick={close} className="rounded-none px-2 text-[10px] sm:text-xs text-foreground/70 hover:bg-secondary hover:text-foreground font-mono">[ M ]</Button>
           <Button variant="ghost" aria-label="Close map" onClick={close} className="rounded-none px-2 text-[10px] sm:text-xs text-foreground/70 hover:bg-secondary hover:text-foreground"><X /> <span>CLOSE</span></Button>
         </div>
       </header>
-      <main className="site-map-tree flex-1">
+      {category === "achievements" ? <MapAchievements unlocked={unlocked} get={getContent} loading={contactLoading} /> : <>
+      <main id="map-panel" role="tabpanel" aria-labelledby="map-tab" className="site-map-tree flex-1">
         <div className="site-map-home">{node({ id: "home", label: "HOME", subtitle: "Main page" }, true)}</div>
         <div className="site-map-branches">
           {branches.map(branch => <section key={branch.root.id} className="site-map-branch">
@@ -184,6 +198,7 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
         {node({ id: "behance", label: "BEHANCE", subtitle: "Art portfolio" })}
         {node({ id: "twitch", label: "TWITCH", subtitle: "Streaming channel" })}
       </footer>
+      </>}
     </div>
     <AnimatePresence>
       {info && description && <motion.div className="absolute inset-0 z-10 bg-background/90 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.2 }} onClick={() => setInfo(null)}>

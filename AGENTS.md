@@ -28,3 +28,4 @@
 - Preserve per-image rotation flags when grouping portfolio entries; share RotatableIllustration for inline rotation controls so enabled images remain independently rotatable on both gallery views.
 
 - Keep achievement sector descriptors and CMS keys in the shared achievements registry, with legacy LVLUP keys preserved; this keeps admin settings aligned with entry banners without changing existing content.
+- Record achievement discoveries from active, enabled sector banners after content loads, persist them locally, and share update events with the MAP tab; tab switches must not navigate or expose undiscovered titles/images.

@@ -1,12 +1,16 @@
+import { useEffect } from "react";
 import AchievementToast from "@/components/AchievementToast";
 import { useSectionContent } from "@/hooks/useSectionContent";
-import { zoneById, zoneEnabled } from "@/lib/achievements";
+import { unlockAchievement, zoneById, zoneEnabled } from "@/lib/achievements";
 
 /** Shows the CMS-configured achievement for a site sector while it is active. */
 const Achievement = ({ zone, active }: { zone: string; active: boolean }) => {
-  const { get } = useSectionContent();
+  const { get, loading } = useSectionContent();
   const z = zoneById(zone);
-  if (!z || !zoneEnabled(z, get)) return null;
+  useEffect(() => {
+    if (!loading) unlockAchievement(zone, active, get);
+  }, [zone, active, loading, get]);
+  if (loading || !z || !zoneEnabled(z, get)) return null;
   const p = z.prefix;
   return (
     <AchievementToast

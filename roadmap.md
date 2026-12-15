@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Add an ACHIEVEMENTS tab inside MAP and retain discoveries on this browser.
+- [x] Verify real sector entry unlocks an achievement and switching tabs preserves the scene.
+
 - [x] Keep the MAP denial glitch between 0.5 and 1 second and verify it on hover and click.
 
 - [x] Show glitch denial on unvisited MAP room hover/click and verify information unlocks only after a real visit.

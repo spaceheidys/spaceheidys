@@ -15,3 +15,25 @@ export const zoneEnabled = (z: AchievementZone, get: (k: string) => string) => {
   const v = get(`${z.prefix}_enabled`);
   return v ? v === "true" : z.defaultOn;
 };
+
+export const ACHIEVEMENTS_UPDATED = "site-achievements-updated";
+const DISCOVERIES_KEY = "site-achievements-unlocked";
+
+export function readAchievements(): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(DISCOVERIES_KEY) || "[]");
+    return Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === "string" && !!zoneById(id)))] : [];
+  } catch { return []; }
+}
+
+/** Only active, enabled sector banners may record a discovery. */
+export function unlockAchievement(id: string, active: boolean, get: (key: string) => string): boolean {
+  const zone = zoneById(id);
+  if (!active || !zone || !zoneEnabled(zone, get)) return false;
+  const unlocked = readAchievements();
+  if (unlocked.includes(id)) return false;
+  unlocked.push(id);
+  try { localStorage.setItem(DISCOVERIES_KEY, JSON.stringify(unlocked)); } catch { /* Storage may be unavailable. */ }
+  window.dispatchEvent(new CustomEvent(ACHIEVEMENTS_UPDATED, { detail: unlocked }));
+  return true;
+}
