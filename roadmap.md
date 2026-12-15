@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Verify and fix WALLPAPERS discovery from the visible MAIN screen, including information, travel and map reopening.
+
 - [x] Add separate admin font-size controls for the button name and its Japanese name; verify both on desktop and mobile navigation.
 
 - [x] Add third-click MAP interference and fourth-click glitch closing for the same denied room; verify desktop, mobile and reopening.

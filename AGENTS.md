@@ -2,6 +2,7 @@
 
 - Keep the site map as an inset body-portal overlay outside route scenes and keep it mounted during travel; use shared map events for navigation so manual closing never remounts scenes or resets audio, wallpapers, cube or cards, and preserve TARO's completed-spread gate.
 - Keep map room descriptions separate from navigation; session-local discoveries come from visible scenes and public overlays. Internal room information and fast travel require a recorded visit and the existing entry gate; unvisited room hover/click shows a denial reaction without recording a visit, while external-link information remains independent; keep that denial glitch at about 0.2 seconds.
+- Record WALLPAPERS discovery from the loaded, visible MAIN screen in Index, not map clicks or route entry, so its existing information and travel gate can unlock without exposing other rooms.
 - MAP email composition uses the existing contact address and a validated mailto link inside the room information dialog; keep sending in the visitor's mail app rather than implying server-side delivery.
 - Keep map controls inside the map overlay header, with the M button beside CLOSE; do not mount a persistent map shortcut on public screens.
 - Track denied clicks per exact MAP button within its mounted overlay: the third consecutive click adds map-only interference, and the fourth closes after a short glitch; never record a visit or alter the underlying scene, and respect reduced motion.

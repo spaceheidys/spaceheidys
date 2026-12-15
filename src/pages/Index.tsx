@@ -82,6 +82,11 @@ const Index = () => {
   const [newScreenOpen, setNewScreenOpen] = useState(false);
 
   useEffect(() => {
+    if (loading || contentLoading || !inHero || newScreenOpen) return;
+    recordMapVisit("wallpapers");
+  }, [loading, contentLoading, inHero, newScreenOpen]);
+
+  useEffect(() => {
     if (loading || mapDiscovered) return;
     const footer = document.querySelector("[data-map-discovery-footer]");
     if (!footer) return;

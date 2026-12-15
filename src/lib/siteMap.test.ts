@@ -91,6 +91,18 @@ describe("site map controls", () => {
     expect(readMapVisits()).toEqual(["home", "radio"]);
     sessionStorage.clear();
   });
+  it("unlocks WALLPAPERS information and travel after its visible MAIN visit, retaining discovery", () => {
+    sessionStorage.clear();
+    recordMapVisit("home");
+    expect(canInspectMapRoom("wallpapers", readMapVisits(), false)).toBe(false);
+    recordMapVisit("wallpapers");
+    recordMapVisit("wallpapers");
+    expect(readMapVisits()).toEqual(["home", "wallpapers"]);
+    expect(canInspectMapRoom("wallpapers", readMapVisits(), false)).toBe(true);
+    expect(canFastTravel("wallpapers", readMapVisits(), false)).toBe(true);
+    expect(canInspectMapRoom("radio", readMapVisits(), false)).toBe(false);
+    sessionStorage.clear();
+  });
   it("recognizes public overlay rooms without unlocking hidden sectors", () => {
     expect(mapRoomFromLocation("GNOME & CAT")).toBe("gnome");
     expect(mapRoomFromLocation("TARO")).toBe("taro");
