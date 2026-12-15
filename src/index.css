@@ -27,10 +27,9 @@
 .site-map-with-travel { padding-right: 40px; padding-left: 6px; }
 .site-map-travel { position: absolute; right: 1px; top: 1px; width: 36px; height: calc(100% - 2px); padding: 0; border-radius: 0; border-left: 1px solid hsl(var(--foreground) / 0.22); color: hsl(var(--foreground)); background: hsl(var(--card)); }
 .site-map-travel:hover, .site-map-travel:focus-visible { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--foreground)); }
-.site-map-home-room .site-map-travel { background: hsl(var(--foreground)); color: hsl(var(--background)); border-left-color: hsl(var(--background) / 0.3); }
-.site-map-home-room .site-map-travel:hover { background: hsl(var(--foreground)); color: hsl(var(--background)); }
-.site-map-root { background: hsl(var(--foreground)); color: hsl(var(--background)); }
-.site-map-root:hover, .site-map-root:focus-visible { background: hsl(var(--foreground)); color: hsl(var(--background)); }
+.site-map-home-room .site-map-travel { right: 3px; top: 3px; height: calc(100% - 6px); background: hsl(var(--card)); color: hsl(var(--foreground)); }
+.site-map-root { background: hsl(var(--card)); color: hsl(var(--foreground)); border: 3px double hsl(var(--foreground) / 0.55); }
+.site-map-root:hover, .site-map-root:focus-visible { background: hsl(var(--card)); color: hsl(var(--foreground)); border-color: hsl(var(--foreground)); }
 .site-map-root > span { color: inherit; }
 .site-map-home { width: 24%; margin: 6px auto 72px; position: relative; }
 .site-map-home::after { content: ''; position: absolute; height: 36px; width: 1px; background: hsl(var(--foreground) / 0.35); left: 50%; top: 100%; }
