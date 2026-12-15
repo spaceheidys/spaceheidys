@@ -6,7 +6,7 @@
 - Keep map controls inside the map overlay header, with the M button beside CLOSE; do not mount a persistent map shortcut on public screens.
 - Track denied clicks per exact MAP button within its mounted overlay: the third consecutive click adds map-only interference, and the fourth closes after a short glitch; never record a visit or alter the underlying scene, and respect reduced motion.
 - Observe the bottom copyright text to record session-local MAP-button discovery and filter both public menus through the same visibility resolver; discovery never overrides CMS visibility.
-- Store MAIN navigation typography in section content and share its bounded size resolver between the Buttons editor, desktop and mobile navigation so existing labels and ordering remain unchanged.
+- Store MAIN navigation typography in section content as separate name and Japanese name sizes and share their bounded resolvers between the Buttons editor, desktop and mobile navigation so existing labels and ordering remain unchanged.
 
 - Section content saves use one checked upsert and hydrate local state from its returned row; Site Music calls that save once so first-time keys cannot trigger duplicate inserts or reset the library.
 

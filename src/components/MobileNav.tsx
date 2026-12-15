@@ -5,7 +5,7 @@ import { useSoundContext } from "@/contexts/SoundContext";
 import type { NavButton } from "@/hooks/useNavButtons";
 import { isMapNavButton } from "@/lib/siteMap";
 import { useSectionContent } from "@/hooks/useSectionContent";
-import { NAV_FONT_SIZE_KEY, navFontSize } from "@/lib/navTypography";
+import { NAV_FONT_SIZE_KEY, NAV_JP_FONT_SIZE_KEY, navFontSize, navJapaneseFontSize } from "@/lib/navTypography";
 
 interface MobileNavProps {
   onSecretDoor: () => void;
@@ -36,6 +36,7 @@ const MobileNav = ({
   const { muted, toggleMute } = useSoundContext();
   const { get } = useSectionContent();
   const fontSize = navFontSize(get(NAV_FONT_SIZE_KEY)) + 4;
+  const jpSize = navJapaneseFontSize(get(NAV_JP_FONT_SIZE_KEY), navFontSize(get(NAV_FONT_SIZE_KEY))) + 4;
 
   const handleClick = (action: () => void) => {
     if (!muted && siteMusicEnabled && !bellSoundMuted) {
@@ -82,9 +83,9 @@ const MobileNav = ({
                   else handleClick(actionMap[btn.key] || (() => {}));
                 }}
                 className="max-w-full break-words text-center uppercase text-foreground/70 hover:text-foreground transition-colors font-display"
-                style={{ fontSize }}
               >
-                {btn.label_jp} / {btn.label}
+                <span style={{ fontSize: jpSize }}>{btn.label_jp}</span>
+                <span style={{ fontSize }}> / {btn.label}</span>
               </button>
             ))}
 
