@@ -71,8 +71,6 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const root = document.getElementById("root");
     const previousInert = root?.inert ?? false;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     if (root) root.inert = true;
     panel.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
     const state = (event: Event) => {
@@ -109,7 +107,6 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
       clearTimeout(mysteryTimer.current);
       window.removeEventListener(SITE_MAP_STATE, state);
       document.removeEventListener("keydown", trap);
-      document.body.style.overflow = previousOverflow;
       if (root) root.inert = previousInert;
       window.dispatchEvent(new CustomEvent(SITE_MAP_VISIBILITY, { detail: false }));
       previousFocus?.focus({ preventScroll: true });
