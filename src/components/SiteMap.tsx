@@ -182,7 +182,7 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
       {info && description && <motion.div className="fixed inset-0 z-10 bg-background/90 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.2 }} onClick={() => setInfo(null)}>
         <motion.section data-map-info role="dialog" aria-modal="true" aria-labelledby="map-room-title" aria-describedby="map-room-description" className="relative w-full max-w-[600px] max-h-[85svh] overflow-y-auto scrollbar-hide border border-foreground/40 bg-background p-6 sm:p-8" initial={{ y: reduced ? 0 : 12 }} animate={{ y: 0 }} onClick={event => event.stopPropagation()}>
           <Button variant="ghost" size="icon" aria-label="Close room information" onClick={() => setInfo(null)} className="absolute right-3 top-3 rounded-none hover:bg-secondary hover:text-foreground"><X /></Button>
-          <span className="text-[10px] text-muted-foreground">{info.label}</span>
+          <span className="text-[10px] text-muted-foreground">{description.japanese} {info.label}</span>
           <h2 id="map-room-title" className="mt-5 pr-3 text-xl font-normal break-words">{description.path}</h2>
           <p id="map-room-description" className="mt-5 text-sm leading-7 text-foreground/75">{description.description}</p>
           {info.label === "EMAIL" && emailLink && !contactLoading && <p className="mt-4 text-sm text-muted-foreground break-all">{emailLink.slice(7)}</p>}

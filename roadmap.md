@@ -35,3 +35,5 @@
 - [x] Add Map & Achiev admin settings with per-sector text, GIF/image, on/off and duration.
 - [x] Connect entry banners for LVLUP, both sub-screens, TARO, its hidden screen, and the main right-arrow screen.
 - [x] Verify achievement rules, signed-in admin display, and the mobile LVLUP entry banner.
+
+- [x] Show the Japanese room label before its name in the map information window.
