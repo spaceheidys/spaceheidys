@@ -145,7 +145,7 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     transition={{ duration: reduced ? 0 : 0.32 }}>
     <div className="mx-auto min-h-full w-full max-w-[1500px] px-4 py-5 sm:px-8 sm:py-8 lg:px-12 flex flex-col">
       <header className="relative flex items-center justify-between gap-3 border-b border-foreground/30 pb-5 sm:pb-7">
-        <Button variant="ghost" onClick={close} className="rounded-none px-0 text-[10px] sm:text-xs hover:bg-transparent hover:text-foreground text-muted-foreground">サイトマップ MAP</Button>
+        <Button variant="ghost" onClick={close} className="rounded-none px-0 text-[10px] sm:text-xs hover:bg-transparent hover:text-foreground text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0">サイトマップ MAP</Button>
         <div className="flex items-center gap-1">
           <Button variant="ghost" aria-label="Close map with M" aria-keyshortcuts="M" title="サイトマップ MAP (M)" onClick={close} className="rounded-none px-2 text-[10px] sm:text-xs text-foreground/70 hover:bg-secondary hover:text-foreground font-mono">[ M ]</Button>
           <Button variant="ghost" aria-label="Close map" onClick={close} className="rounded-none px-2 text-[10px] sm:text-xs text-foreground/70 hover:bg-secondary hover:text-foreground"><X /> <span>CLOSE</span></Button>
