@@ -161,7 +161,7 @@ export default function PortfolioCardSpread(props: Props) {
       })}
       <AnimatePresence>
         {!full && (
-          <motion.div key="deck" className="absolute left-1/2 top-1/2 w-[34%] sm:w-[25%] max-w-[250px] aspect-[2/3] -translate-x-1/2 -translate-y-1/2 z-20"
+          <motion.div key="deck" className="absolute left-1/2 top-1/2 w-[min(280px,74vw,44svh)] sm:w-[25%] sm:max-w-[250px] aspect-[2/3] -translate-x-1/2 -translate-y-1/2 z-20"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <motion.div className={`w-full h-full ${props.flipped === false ? "touch-none cursor-grab active:cursor-grabbing" : "touch-pan-y"}`}
               animate={{ x: offset.x, y: offset.y, scale: dragging ? 0.9 : 1 }}
