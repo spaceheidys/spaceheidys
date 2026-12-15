@@ -27,7 +27,7 @@ import MainTextSection from "@/pages/IndexPage/MainTextSection";
 import PortfolioSection from "@/pages/IndexPage/PortfolioSection";
 import CubeSection from "@/pages/IndexPage/CubeSection";
 import SEO from "@/components/SEO";
-import { SITE_MAP_NAVIGATE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_VISIBILITY, isMapNavButton, recordMapVisit, toggleSiteMap, type MapDestination } from "@/lib/siteMap";
+import { SITE_MAP_NAVIGATE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_VISIBILITY, isMapNavButton, isPublicNavButtonVisible, readMapNavDiscovery, recordMapNavDiscovery, recordMapVisit, toggleSiteMap, type MapDestination } from "@/lib/siteMap";
 
 const DEFAULT_BG_OPTIONS = [lostInTime01, lostInTime02, lostInTime03];
 
@@ -44,6 +44,7 @@ const Index = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [mapOpen, setMapOpen] = useState(false);
+  const [mapDiscovered, setMapDiscovered] = useState(readMapNavDiscovery);
   const isMobile = useIsMobile();
   const [loading, setLoading] = useState(() => !sessionStorage.getItem("loaded"));
   const [loadProgress, setLoadProgress] = useState(0);
@@ -79,6 +80,22 @@ const Index = () => {
   const [inHero, setInHero] = useState(true);
   const [atTop, setAtTop] = useState(true);
   const [newScreenOpen, setNewScreenOpen] = useState(false);
+
+  useEffect(() => {
+    if (loading || mapDiscovered) return;
+    const footer = document.querySelector("[data-map-discovery-footer]");
+    if (!footer) return;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.5)) return;
+      recordMapNavDiscovery();
+      setMapDiscovered(true);
+      observer.disconnect();
+    }, { threshold: 0.5 });
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [loading, mapDiscovered]);
+
+  const publicNavButtons = navButtons.filter(button => isPublicNavButtonVisible(button, mapDiscovered));
 
   // Lock page scroll while the new section screen is open.
   useEffect(() => {
@@ -654,7 +671,7 @@ const Index = () => {
           <MobileNav
             onSecretDoor={openSecretDoor}
             onShop={goToShop}
-            navButtons={navButtons}
+            navButtons={publicNavButtons}
             actionMap={actionMap}
             bgOptions={bgOptions}
             bgImage={bgImage}
@@ -720,8 +737,7 @@ const Index = () => {
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.4 }}
           >
-            {navButtons
-              .filter((b) => b.is_visible)
+            {publicNavButtons
               .map((b, i) => (
                 <motion.a
                   key={b.id}

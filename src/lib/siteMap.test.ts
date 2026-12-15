@@ -1,8 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { canEnterMapNode, canFastTravel, canInspectMapRoom, isMapNavButton, mapEmailLink, mapKeyAction, mapRoomFromLocation, readMapVisits, recordMapVisit } from "./siteMap";
+import { canEnterMapNode, canFastTravel, canInspectMapRoom, isMapNavButton, isPublicNavButtonVisible, readMapNavDiscovery, recordMapNavDiscovery, mapEmailLink, mapKeyAction, mapRoomFromLocation, readMapVisits, recordMapVisit } from "./siteMap";
 
 const key = (value: string) => ({ key: value, repeat: false, ctrlKey: false, metaKey: false, altKey: false });
 describe("site map controls", () => {
+  it("shows MAP only after reaching the copyright footer", () => {
+    const button = { key: "map", label: "MAP", is_visible: true };
+    expect(isPublicNavButtonVisible(button, false)).toBe(false);
+    expect(isPublicNavButtonVisible(button, true)).toBe(true);
+  });
+  it("keeps an admin-disabled MAP hidden even after discovery", () => {
+    expect(isPublicNavButtonVisible({ key: "map", label: "MAP", is_visible: false }, true)).toBe(false);
+  });
+  it("does not delay other enabled navigation buttons", () => {
+    expect(isPublicNavButtonVisible({ key: "about", label: "ABOUT", is_visible: true }, false)).toBe(true);
+  });
+  it("remembers footer discovery for subsequent navigation in this session", () => {
+    sessionStorage.clear();
+    expect(readMapNavDiscovery()).toBe(false);
+    recordMapNavDiscovery();
+    expect(readMapNavDiscovery()).toBe(true);
+    sessionStorage.clear();
+  });
   it("denies room information until the visitor has been in that room", () => {
     expect(canInspectMapRoom("about", ["home"], false)).toBe(false);
     expect(canInspectMapRoom("about", ["home", "about"], false)).toBe(true);

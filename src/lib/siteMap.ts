@@ -6,6 +6,19 @@ export const SITE_MAP_VISIBILITY = "site-map-visibility";
 export const SITE_MAP_VISITED = "site-map-visited";
 export const SITE_MAP_INFO_CLOSE = "site-map-info-close";
 const VISITS_KEY = "site-map-visited-rooms";
+const NAV_DISCOVERY_KEY = "site-map-footer-reached";
+
+export function readMapNavDiscovery(): boolean {
+  try { return sessionStorage.getItem(NAV_DISCOVERY_KEY) === "true"; } catch { return false; }
+}
+
+export function recordMapNavDiscovery() {
+  try { sessionStorage.setItem(NAV_DISCOVERY_KEY, "true"); } catch { /* Storage can be unavailable. */ }
+}
+
+export function isPublicNavButtonVisible(button: { key: string; label: string; is_visible: boolean }, mapDiscovered: boolean) {
+  return button.is_visible && (!isMapNavButton(button) || mapDiscovered);
+}
 
 export type MapDestination = "home" | "about" | "portfolio" | "cube" | "gallery" | "contacts" | "skills" | "projects" | "portfolio-gallery" | "taro" | "radio" | "gnome" | "scratch" | "secret-door" | "shop" | "wallpapers";
 

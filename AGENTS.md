@@ -4,6 +4,7 @@
 - Keep map room descriptions separate from navigation; session-local discoveries come from visible scenes and public overlays. Internal room information and fast travel require a recorded visit and the existing entry gate; unvisited room hover/click shows a denial reaction without recording a visit, while external-link information remains independent; keep that denial glitch at about 0.2 seconds.
 - MAP email composition uses the existing contact address and a validated mailto link inside the room information dialog; keep sending in the visitor's mail app rather than implying server-side delivery.
 - Keep map controls inside the map overlay header, with the M button beside CLOSE; do not mount a persistent map shortcut on public screens.
+- Observe the bottom copyright text to record session-local MAP-button discovery and filter both public menus through the same visibility resolver; discovery never overrides CMS visibility.
 - Store MAIN navigation typography in section content and share its bounded size resolver between the Buttons editor, desktop and mobile navigation so existing labels and ordering remain unchanged.
 
 - Section content saves use one checked upsert and hydrate local state from its returned row; Site Music calls that save once so first-time keys cannot trigger duplicate inserts or reset the library.

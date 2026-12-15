@@ -494,7 +494,7 @@ const CubeSection = forwardRef<HTMLDivElement, CubeSectionProps>(({ footerText, 
         <div className="w-full bg-black">
           <div className="w-full h-px bg-white/10" />
           <div className="w-full h-12 sm:h-16 items-center justify-center flex flex-row">
-            <span className="text-[9px] sm:text-[10px] tracking-widest text-white/40 font-display">
+            <span data-map-discovery-footer className="text-[9px] sm:text-[10px] tracking-widest text-white/40 font-display">
               {footerText}
             </span>
           </div>

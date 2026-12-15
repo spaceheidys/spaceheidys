@@ -1,5 +1,8 @@
 # Tasks
 
+- [x] Delay the public MAP button until the bottom copyright is reached, retaining CMS visibility.
+- [x] Verify first discovery and continued availability in desktop and mobile menus.
+
 - [x] Add an ACHIEVEMENTS tab inside MAP and retain discoveries on this browser.
 - [x] Verify real sector entry unlocks an achievement and switching tabs preserves the scene.
 
