@@ -44,6 +44,24 @@ export function readAchievements(): string[] {
   } catch { return []; }
 }
 
+export const ACHIEVEMENTS_NEW = "site-achievements-new-updated";
+const NEW_KEY = "site-achievements-new";
+
+/** Discoveries the visitor has not yet looked at in the ACHIEVEMENTS tab. */
+export function readNewAchievements(): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(NEW_KEY) || "[]");
+    const unlocked = readAchievements();
+    return Array.isArray(value) ? [...new Set(value.filter((id): id is string => typeof id === "string" && unlocked.includes(id)))] : [];
+  } catch { return []; }
+}
+export const announceNewAchievements = () => window.dispatchEvent(new Event(ACHIEVEMENTS_NEW));
+/** Opening the ACHIEVEMENTS tab marks every discovery as seen. */
+export function clearNewAchievements() {
+  try { localStorage.removeItem(NEW_KEY); } catch { /* Storage may be unavailable. */ }
+  announceNewAchievements();
+}
+
 /** Only active, enabled sector banners may record a discovery. */
 export function unlockAchievement(id: string, active: boolean, get: (key: string) => string): boolean {
   const zone = zoneById(id);
@@ -51,7 +69,10 @@ export function unlockAchievement(id: string, active: boolean, get: (key: string
   const unlocked = readAchievements();
   if (unlocked.includes(id)) return false;
   unlocked.push(id);
-  try { localStorage.setItem(DISCOVERIES_KEY, JSON.stringify(unlocked)); } catch { /* Storage may be unavailable. */ }
+  try {
+    localStorage.setItem(DISCOVERIES_KEY, JSON.stringify(unlocked));
+    localStorage.setItem(NEW_KEY, JSON.stringify([...readNewAchievements(), id]));
+  } catch { /* Storage may be unavailable. */ }
   window.dispatchEvent(new CustomEvent(ACHIEVEMENTS_UPDATED, { detail: unlocked }));
   return true;
 }

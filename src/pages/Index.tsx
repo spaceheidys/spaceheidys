@@ -1,4 +1,5 @@
 import Achievement from "@/components/Achievement";
+import NewAchievementStars from "@/components/NewAchievementStars";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
@@ -596,6 +597,7 @@ const Index = () => {
           }}
         >
           ビコ・ク
+          <NewAchievementStars />
         </span>
         <nav className="hidden md:flex items-center gap-8 lg:gap-12">
           {[

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { ACHIEVEMENT_ZONES, achievementTree, readAchievements, unlockAchievement, zoneById, zoneEnabled } from "./achievements";
+import { ACHIEVEMENT_ZONES, achievementTree, clearNewAchievements, readAchievements, readNewAchievements, unlockAchievement, zoneById, zoneEnabled } from "./achievements";
 
 describe("achievement sector assignments", () => {
   it("keeps existing LVLUP achievement settings", () => {
@@ -55,5 +55,23 @@ describe("achievement memory tree", () => {
       ["PORTFOLIO", [["taro_hidden", []]]],
       ["MAIN", [["new_screen", []]]],
     ]);
+  });
+});
+
+describe("new achievement stars", () => {
+  beforeEach(() => localStorage.clear());
+  it("adds one star per newly opened achievement and none for repeats", () => {
+    unlockAchievement("lvlup", true, () => "true");
+    unlockAchievement("lvlup", true, () => "true");
+    unlockAchievement("taro", true, () => "true");
+    expect(readNewAchievements()).toEqual(["lvlup", "taro"]);
+  });
+  it("removes the stars once ACHIEVEMENTS is opened, keeping the achievements and counting later ones again", () => {
+    unlockAchievement("lvlup", true, () => "true");
+    clearNewAchievements();
+    expect(readNewAchievements()).toEqual([]);
+    expect(readAchievements()).toEqual(["lvlup"]);
+    unlockAchievement("taro", true, () => "true");
+    expect(readNewAchievements()).toEqual(["taro"]);
   });
 });

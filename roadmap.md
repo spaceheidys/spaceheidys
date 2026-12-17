@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Show a ✦ beside ビコ・ク per new achievement and clear them when the ACHIEVEMENTS tab opens; verified on desktop and phone.
+
 - [x] Turn the ACHIEVEMENTS tab into a memory tree with sector branches, locked ??? nodes and a MEMORY ARCHIVE panel; verified on desktop and phone.
 
 - [x] Verify and fix WALLPAPERS discovery from the visible MAIN screen, including information, travel and map reopening.

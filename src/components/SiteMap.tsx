@@ -9,7 +9,7 @@ import { SITE_MAP_INFO_CLOSE, SITE_MAP_QUERY, SITE_MAP_STATE, SITE_MAP_TOGGLE, S
 import { mapRoomInfo } from "@/lib/siteMapRooms";
 import { useSectionContent } from "@/hooks/useSectionContent";
 import MapAchievements from "@/components/MapAchievements";
-import { ACHIEVEMENTS_UPDATED, readAchievements } from "@/lib/achievements";
+import { ACHIEVEMENTS_UPDATED, clearNewAchievements, readAchievements } from "@/lib/achievements";
 import { nextMapDenial, type MapDenialSequence } from "@/lib/siteMap";
 
 type Node = { id: MapDestination | "unknown-1" | "unknown-2" | "behance" | "twitch"; label: string; subtitle: string };
@@ -57,6 +57,8 @@ function MapOverlay({ close, select, visited }: { close: () => void; select: (de
     window.addEventListener(ACHIEVEMENTS_UPDATED, update);
     return () => window.removeEventListener(ACHIEVEMENTS_UPDATED, update);
   }, []);
+
+  useEffect(() => { if (category === "achievements") clearNewAchievements(); }, [category, unlocked]);
 
   useEffect(() => {
     const dismiss = () => setInfo(null);
