@@ -32,3 +32,4 @@
 
 - Keep achievement sector descriptors and CMS keys in the shared achievements registry, with legacy LVLUP keys preserved; this keeps admin settings aligned with entry banners without changing existing content.
 - Record achievement discoveries from active, enabled sector banners after content loads, persist them locally, and share update events with the MAP tab; tab switches must not navigate or expose undiscovered titles/images.
+- Achievement tree placement (sector, parent) lives in the shared achievements registry and is resolved by achievementTree over enabled zones, so the ACHIEVEMENTS tab never hardcodes layout or reveals locked titles/images.

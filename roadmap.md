@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Turn the ACHIEVEMENTS tab into a memory tree with sector branches, locked ??? nodes and a MEMORY ARCHIVE panel; verified on desktop and phone.
+
 - [x] Verify and fix WALLPAPERS discovery from the visible MAIN screen, including information, travel and map reopening.
 
 - [x] Add separate admin font-size controls for the button name and its Japanese name; verify both on desktop and mobile navigation.

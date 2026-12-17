@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { ACHIEVEMENT_ZONES, readAchievements, unlockAchievement, zoneById, zoneEnabled } from "./achievements";
+import { ACHIEVEMENT_ZONES, achievementTree, readAchievements, unlockAchievement, zoneById, zoneEnabled } from "./achievements";
 
 describe("achievement sector assignments", () => {
   it("keeps existing LVLUP achievement settings", () => {
@@ -37,5 +37,23 @@ describe("visitor achievement discoveries", () => {
   it("ignores invalid stored discoveries", () => {
     localStorage.setItem("site-achievements-unlocked", '["missing","lvlup","lvlup",3]');
     expect(readAchievements()).toEqual(["lvlup"]);
+  });
+});
+
+describe("achievement memory tree", () => {
+  const shape = (zones = ACHIEVEMENT_ZONES) => achievementTree(zones).map(branch => [branch.sector, branch.nodes.map(node => [node.zone.id, node.children.map(child => child.zone.id)])]);
+  it("hangs each memory under its sector and the screen it is reached from", () => {
+    expect(shape()).toEqual([
+      ["CUBE", [["lvlup", ["lvlup_s1", "lvlup_s2"]]]],
+      ["PORTFOLIO", [["taro", ["taro_hidden"]]]],
+      ["MAIN", [["new_screen", []]]],
+    ]);
+  });
+  it("keeps a memory in its sector when the screen before it is switched off", () => {
+    expect(shape(ACHIEVEMENT_ZONES.filter(zone => zone.id !== "taro" && zone.id !== "lvlup"))).toEqual([
+      ["CUBE", [["lvlup_s1", []], ["lvlup_s2", []]]],
+      ["PORTFOLIO", [["taro_hidden", []]]],
+      ["MAIN", [["new_screen", []]]],
+    ]);
   });
 });
