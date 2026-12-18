@@ -178,7 +178,9 @@ export default function PortfolioCardSpread(props: Props) {
           <motion.button key="taro-arrow" type="button" onClick={() => setTaroOpen(true)} aria-label="Open TARO"
             className="fixed right-3 sm:right-8 top-1/2 -translate-y-1/2 z-[160] flex h-10 w-10 items-center justify-center rounded-full border border-foreground/30 bg-background/40 text-foreground/70 hover:text-foreground"
             initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }}>
-            <ChevronRight size={20} strokeWidth={1.5} />
+            <span aria-hidden="true" className="taro-arrow-discovery absolute inset-0 flex items-center justify-center rounded-full border border-transparent">
+              <ChevronRight size={20} strokeWidth={1.5} />
+            </span>
           </motion.button>
         )}
       </AnimatePresence>, document.body)}
