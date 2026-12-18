@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Offer and verify GIF upload Yes / No choices, lossless animation preservation and original fallback in shared uploads, Active Backgrounds, Library and Logos; 102 tests pass.
+
 - [x] Show a ✦ beside ビコ・ク per new achievement and clear them when the ACHIEVEMENTS tab opens; verified on desktop and phone.
 
 - [x] Turn the ACHIEVEMENTS tab into a memory tree with sector branches, locked ??? nodes and a MEMORY ARCHIVE panel; verified on desktop and phone.

@@ -5,6 +5,7 @@
  * to upload an optimised (resized + re-encoded) version or the original file.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { isGifFile, optimizeGif } from "@/lib/gifOptimize";
 
 export interface OptimizePrompt {
   file: File;
@@ -41,6 +42,7 @@ export function formatBytes(bytes: number) {
 
 /** Resize + re-encode an image file to WebP. Returns null when not possible. */
 export async function optimizeImage(file: File): Promise<File | null> {
+  if (isGifFile(file)) return optimizeGif(file);
   if (!OPTIMIZABLE.test(file.type)) return null;
   try {
     const bitmap = await createImageBitmap(file);
@@ -72,17 +74,18 @@ export async function optimizeImage(file: File): Promise<File | null> {
 
 /** Ask the user which version to upload. Resolves with the file to use, or null if cancelled. */
 export async function askOptimize(file: File, alwaysPrompt = false): Promise<File | null> {
-  if (!OPTIMIZABLE.test(file.type)) return file;
+  const gif = isGifFile(file);
+  if (!OPTIMIZABLE.test(file.type) && !gif) return file;
   const optimized = await optimizeImage(file);
   // Nothing to gain — skip the dialog
-  if (!optimized || (!alwaysPrompt && optimized.size >= file.size * 0.95)) return file;
+  if (!gif && (!optimized || (!alwaysPrompt && optimized.size >= file.size * 0.95))) return file;
 
   const choice = await new Promise<"optimized" | "original" | "cancel">((resolve) => {
     setPrompt({ file, optimized, resolve });
   });
   setPrompt(null);
   if (choice === "cancel") return null;
-  return choice === "optimized" ? optimized : file;
+  return choice === "optimized" ? optimized ?? file : file;
 }
 
 /**
@@ -99,7 +102,7 @@ export function installUploadOptimizer() {
     const api = originalFrom(bucket);
     const originalUpload = api.upload.bind(api);
     api.upload = async (path: string, body: any, options?: any) => {
-      if (typeof File !== "undefined" && body instanceof File && OPTIMIZABLE.test(body.type)) {
+      if (typeof File !== "undefined" && body instanceof File && (OPTIMIZABLE.test(body.type) || isGifFile(body))) {
         const chosen = await askOptimize(body);
         if (!chosen) {
           return { data: null, error: { message: "Upload cancelled", name: "Cancelled" } } as any;
@@ -107,7 +110,7 @@ export function installUploadOptimizer() {
         if (chosen !== body) {
           // Keep the caller's path (they reuse it for getPublicUrl); only the
           // bytes and content type change.
-          return originalUpload(path, chosen, { ...(options || {}), contentType: "image/webp" });
+          return originalUpload(path, chosen, { ...(options || {}), contentType: chosen.type });
         }
       }
       return originalUpload(path, body, options);

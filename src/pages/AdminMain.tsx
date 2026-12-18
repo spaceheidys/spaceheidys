@@ -33,6 +33,7 @@ import SocialSection from "@/components/admin/SocialSection";
 import SoundConfigSection from "@/components/admin/SoundConfigSection";
 import CubeFacesSection from "@/components/admin/CubeFacesSection";
 import { askOptimize } from "@/lib/imageOptimize";
+import { isGifFile } from "@/lib/gifOptimize";
 import ExistingBackgroundOptimizer from "@/components/admin/ExistingBackgroundOptimizer";
 
 const VisitCounterBlock = () => {
@@ -290,8 +291,9 @@ const AdminMain = () => {
   const handleLibraryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    await uploadToSection(file, "library");
     if (libraryFileRef.current) libraryFileRef.current.value = "";
+    const chosen = isGifFile(file) ? await askOptimize(file, true) : file;
+    if (chosen) await uploadToSection(chosen, "library");
   };
 
   const handleDelete = async (id: string) => {
@@ -401,8 +403,9 @@ const AdminMain = () => {
   const handleLogosUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    await uploadToSection(file, "main_logos");
     if (logosFileRef.current) logosFileRef.current.value = "";
+    const chosen = isGifFile(file) ? await askOptimize(file, true) : file;
+    if (chosen) await uploadToSection(chosen, "main_logos");
   };
 
   const renderActiveBackgrounds = () => (
