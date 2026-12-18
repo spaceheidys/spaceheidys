@@ -64,3 +64,5 @@
 - [x] Put the room name and its directory path on one line in the map information window.
 
 - [x] Fix the EMAIL room frame that is incomplete near the arrow, per the user’s preview screenshot.
+
+- [x] Make a new-achievement ✦ open the MAP when clicked.
