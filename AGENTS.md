@@ -12,7 +12,7 @@
 - Section content saves use one checked upsert and hydrate local state from its returned row; Site Music calls that save once so first-time keys cannot trigger duplicate inserts or reset the library.
 
 - Active background XHR uploads must call the shared image optimization chooser before starting the upload; the storage upload interceptor does not cover XHR.
-- Optimize GIF uploads losslessly in an isolated, short-lived browser worker using local gifsicle WASM; share the chooser across storage and XHR uploads and retain GIF content type so animation is never flattened by canvas or mislabeled as WebP.
+- Optimize GIF uploads losslessly in an isolated, short-lived browser worker; load gifsicle WASM by URL from public/wasm, never a source import, to keep the binary out of server bundles. Share the chooser across storage and XHR uploads and retain GIF content type so animation is never flattened by canvas or mislabeled as WebP.
 - Existing-background optimization scans original JPEG/PNG bytes largest-first, skips converted/animated media, and writes a new asset before conditionally replacing only its row URL; retain source assets and use Blob uploads to avoid duplicate prompts.
 - AdminTopNav exposes ExistingImageOptimizer for every image-bearing admin page via adminImageInventory, keeping private secret-door assets in their private bucket and dispatching admin-images-updated on save.
 

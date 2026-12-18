@@ -1,10 +1,9 @@
 import createGifsicle from "gifsicle-wasm";
-import wasmUrl from "gifsicle-wasm/gifsicle.wasm?url";
 
 // Each upload gets its own worker/module: CLI state cannot leak between GIFs.
 self.onmessage = async (event: MessageEvent<ArrayBuffer>) => {
   try {
-    const mod = await createGifsicle({ locateFile: () => wasmUrl, print: () => {}, printErr: () => {} });
+    const mod = await createGifsicle({ locateFile: () => "/wasm/gifsicle.wasm", print: () => {}, printErr: () => {} });
     mod.FS.writeFile("/input.gif", new Uint8Array(event.data));
     // Lossless frame optimization only. Never resize, quantize or drop frames.
     const args = ["gifsicle", "-O3", "-o", "/output.gif", "/input.gif"];
