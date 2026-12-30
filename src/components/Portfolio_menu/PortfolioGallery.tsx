@@ -575,6 +575,9 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
               )}
             </motion.div>
           ))}
+          {hasPagination && Array.from({ length: Math.max(0, itemsPerPage - pageItems.length) }, (_, i) => (
+            <div key={`empty-slot-${i}`} aria-hidden="true" className="aspect-[4/3] invisible pointer-events-none" />
+          ))}
         </motion.div>
       </AnimatePresence>
 
