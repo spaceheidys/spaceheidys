@@ -6,7 +6,7 @@
 - MAP email composition uses the existing contact address and a validated mailto link inside the room information dialog; keep sending in the visitor's mail app rather than implying server-side delivery.
 - Keep map controls inside the map overlay header, with the M button beside CLOSE; do not mount a persistent map shortcut on public screens.
 - Track denied clicks per exact MAP button within its mounted overlay: the third consecutive click adds map-only interference, and the fourth closes after a short glitch; never record a visit or alter the underlying scene, and respect reduced motion.
-- Observe the bottom copyright text to record session-local MAP-button discovery and filter both public menus through the same visibility resolver; discovery never overrides CMS visibility.
+- The bottom copyright text records session-local MAP-button discovery; both public menus share one visibility resolver, and discovery never overrides CMS visibility.
 - Store MAIN navigation typography in section content as separate name and Japanese name sizes and share their bounded resolvers between the Buttons editor, desktop and mobile navigation so existing labels and ordering remain unchanged.
 
 - Section content saves use one checked upsert and hydrate local state from its returned row; Site Music calls that save once so first-time keys cannot trigger duplicate inserts or reset the library.
@@ -31,7 +31,7 @@
 
 - Preserve per-image rotation flags when grouping portfolio entries; share RotatableIllustration for inline rotation controls so enabled images remain independently rotatable on both gallery views.
 
-- Keep achievement sector descriptors and CMS keys in the shared achievements registry, with legacy LVLUP keys preserved; this keeps admin settings aligned with entry banners without changing existing content.
+- Keep achievement sector descriptors and CMS keys in the shared achievements registry, with legacy LVLUP keys preserved.
 - Record achievement discoveries from active, enabled sector banners after content loads, persist them locally, and share update events with the MAP tab; tab switches must not navigate or expose undiscovered titles/images.
 - PROJECTS V2 items are single self-contained HTML files in the private project-files bucket (admin-only storage; visitors use project-file links for visible items), packed by projectBundle and run through ProjectFrame without same-origin access; never put project code in the repo or main page, so a broken project cannot affect the site.
 - Achievement tree placement lives in the achievements registry, resolved by achievementTree, so the tab never hardcodes layout or reveals locked items.
