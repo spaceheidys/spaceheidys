@@ -72,3 +72,4 @@
 - [ ] PROJECTS V2: fourth menu item with the BIKO VAULT projects (no NORDASS, no old versions, no Windows files).
 - [ ] PROJECTS V2 item in the admin: a list where each project can be hidden, updated and deleted.
 - [ ] Keep PROJECTS V2 isolated so a broken or missing project never affects the site.
+- [ ] PROJECTS V2: every project opens in English, and its menu/list matches the site style.

@@ -1,0 +1,2 @@
+CREATE INDEX portfolio_items_project_file_idx ON public.portfolio_items (project_file) WHERE project_file IS NOT NULL;
+CREATE POLICY "Anyone can read files of visible projects" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'project-files' AND EXISTS (SELECT 1 FROM public.portfolio_items p WHERE p.project_file = storage.objects.name AND p.is_visible = true));
