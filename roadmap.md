@@ -73,3 +73,6 @@
 - [x] PROJECTS V2 item in the admin: a list where each project can be hidden, updated and deleted.
 - [x] Keep PROJECTS V2 isolated so a broken or missing project never affects the site.
 - [x] PROJECTS V2: every project opens in English, and its menu/list matches the site style.
+
+- [x] SECRET DOOR: enforce the visitor code on the server and retire the published default code.
+- [x] SECRET DOOR: with no password visitors enter and download files; with a password only code holders can.
