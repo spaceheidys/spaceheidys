@@ -54,7 +54,7 @@ export function useSecretDoorSettings() {
 export interface SecretDoorFile {
   id: string;
   file_name: string;
-  file_url: string | null;
+  file_url: string;
   file_size: number;
 }
 
@@ -72,14 +72,36 @@ export async function verifySecretDoorAdminAccess(): Promise<boolean> {
   }
 }
 
-export async function verifySecretCode(code: string): Promise<{ valid: boolean; files?: SecretDoorFile[] }> {
+const SECRET_DOOR_PASS_KEY = "secret-door-pass";
+
+export type SecretSector =
+  | { status: "open"; quadrants: Record<string, string | null>; files: SecretDoorFile[] }
+  | { status: "locked" }
+  | { status: "error" };
+
+/** The server decides whether this visitor may see the sector; the page never reads its content directly. */
+export async function loadSecretSector(): Promise<SecretSector> {
+  try {
+    const pass = sessionStorage.getItem(SECRET_DOOR_PASS_KEY) ?? undefined;
+    const { data, error } = await supabase.functions.invoke("secret-door-content", { body: { pass } });
+    if (error) return { status: "error" };
+    if (data?.allowed !== true) return { status: "locked" };
+    const rows = (data.quadrants ?? []) as { id: string; html_content: string | null }[];
+    return { status: "open", quadrants: Object.fromEntries(rows.map((q) => [q.id, q.html_content])), files: (data.files ?? []) as SecretDoorFile[] };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+export async function verifySecretCode(code: string): Promise<{ valid: boolean }> {
   try {
     const { data, error } = await supabase.functions.invoke("verify-secret-code", {
       body: { code },
     });
     if (error) return { valid: false };
     if (data?.valid === true) {
-      return { valid: true, files: data.files || [] };
+      if (typeof data.pass === "string") sessionStorage.setItem(SECRET_DOOR_PASS_KEY, data.pass);
+      return { valid: true };
     }
     return { valid: false };
   } catch {

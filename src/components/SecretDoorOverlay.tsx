@@ -127,11 +127,8 @@ const SecretDoorOverlay = ({ isOpen, onClose, secretDoorSoundUrl }: SecretDoorOv
       if (result.valid) {
         if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
         if (cyberpunkAudioRef.current) cyberpunkAudioRef.current.pause();
-        // Navigate with files in state so SecretPage can display signed URLs
         setTimeout(() => {
           onClose();
-          // Use window.__SECRET_FILES to pass data since we can't use react-router navigate here
-          (window as any).__SECRET_FILES = result.files || [];
           window.location.href = "/secret";
         }, 300);
       } else {

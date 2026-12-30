@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createPass } from "../_shared/secretDoorPass.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -63,33 +64,19 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Code is valid — fetch secret door files and generate signed URLs
-    const { data: files } = await supabaseAdmin
-      .from("secret_door_files")
-      .select("id, file_name, file_size, file_url, sort_order")
-      .order("sort_order");
-
-    const signedFiles = [];
-    if (files) {
-      for (const f of files) {
-        const bucketPath = extractStoragePath(f.file_url);
-        if (bucketPath) {
-          const { data: signedData } = await supabaseAdmin.storage
-            .from(bucketPath.bucket)
-            .createSignedUrl(bucketPath.path, 600); // 10 minute expiry
-
-          signedFiles.push({
-            id: f.id,
-            file_name: f.file_name,
-            file_size: f.file_size,
-            file_url: signedData?.signedUrl || null,
-          });
-        }
-      }
-    }
+    // The pass lets the hidden page load its content and downloads from secret-door-content.
+    const { data: settings } = await supabaseAdmin
+      .from("secret_door_settings")
+      .select("secret_code_hash")
+      .order("updated_at", { ascending: false, nullsFirst: false })
+      .limit(1)
+      .maybeSingle();
+    const pass = settings?.secret_code_hash
+      ? await createPass(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, settings.secret_code_hash)
+      : null;
 
     return new Response(
-      JSON.stringify({ valid: true, files: signedFiles }),
+      JSON.stringify({ valid: true, pass }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch {
@@ -99,16 +86,3 @@ Deno.serve(async (req) => {
     );
   }
 });
-
-function extractStoragePath(url: string): { bucket: string; path: string } | null {
-  // Match URLs like .../storage/v1/object/public/bucket-name/path or .../storage/v1/object/bucket-name/path
-  const match = url.match(/\/storage\/v1\/object\/(?:public\/)?([^/]+)\/(.+)/);
-  if (match) {
-    return { bucket: match[1], path: match[2] };
-  }
-  // Relative path fallback
-  if (!url.startsWith("http")) {
-    return { bucket: "secret-door-private", path: url };
-  }
-  return null;
-}

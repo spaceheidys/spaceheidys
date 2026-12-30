@@ -1,8 +1,8 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { Download } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useSecretDoorSettings } from "@/hooks/useSecretDoorSettings";
-import { supabase } from "@/integrations/supabase/client";
+import { loadSecretSector, useSecretDoorSettings, type SecretSector } from "@/hooks/useSecretDoorSettings";
 
 const quadrants = [
   { id: "tl", label: "01" },
@@ -16,7 +16,8 @@ const SecretPage = () => {
   const [expanded, setExpanded] = useState<string | null>(null);
   const { settings } = useSecretDoorSettings();
   const impulseRef = useRef<HTMLDivElement | null>(null);
-  const [quadHtml, setQuadHtml] = useState<Record<string, string | null>>({});
+  const [sector, setSector] = useState<SecretSector | null>(null);
+  const quadHtml = sector?.status === "open" ? sector.quadrants : {};
 
   // Wrap user HTML with a strict CSP + runtime lockdown so absolutely no
   // network requests or navigation can escape the iframe.
@@ -54,15 +55,13 @@ const SecretPage = () => {
   };
 
   useEffect(() => {
-    supabase
-      .from("secret_door_quadrants" as any)
-      .select("id, html_content")
-      .then(({ data }) => {
-        if (!data) return;
-        const map: Record<string, string | null> = {};
-        (data as any[]).forEach((q) => { map[q.id] = q.html_content; });
-        setQuadHtml(map);
-      });
+    let active = true;
+    loadSecretSector().then((result) => { if (active) setSector(result); });
+    // Download links last 10 minutes, so renew them while the visitor stays here.
+    const renew = setInterval(() => {
+      loadSecretSector().then((result) => { if (active && result.status === "open") setSector(result); });
+    }, 9 * 60 * 1000);
+    return () => { active = false; clearInterval(renew); };
   }, []);
 
   // JS-driven perimeter impulse that eases in/out at every corner.
@@ -106,6 +105,26 @@ const SecretPage = () => {
     return () => cancelAnimationFrame(raf);
   }, [expanded, settings.impulse_speed, settings.impulse_enabled, settings.impulse_mode]);
 
+  if (sector?.status !== "open") {
+    return (
+      <main className="flex h-[100svh] w-screen flex-col items-center justify-center gap-6 bg-background" aria-busy={!sector}>
+        {sector && (
+          <>
+            <p role="alert" className="text-xs font-display tracking-[0.3em] text-muted-foreground">
+              {sector.status === "locked" ? "ACCESS DENIED" : "SECTOR UNAVAILABLE"}
+            </p>
+            <button
+              onClick={() => navigate("/")}
+              className="text-[10px] tracking-[0.3em] uppercase text-foreground/60 hover:text-foreground transition-colors"
+            >
+              ← Back
+            </button>
+          </>
+        )}
+      </main>
+    );
+  }
+
   return (
     <div className="relative h-[100svh] w-screen bg-background overflow-hidden">
       <div className="grid grid-cols-2 grid-rows-2 h-full w-full">
@@ -122,11 +141,27 @@ const SecretPage = () => {
               {q.label}
             </span>
             {q.id === "br" ? (
-              <div className="flex flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
+              <div className="flex w-full flex-col items-center gap-4 px-3" onClick={(e) => e.stopPropagation()}>
                 <p className="text-[10px] font-display tracking-[0.2em] text-muted-foreground/50 text-center leading-relaxed max-w-[80%]">
                   ACCESS GRANTED<br />
                   WELCOME TO THE HIDDEN SECTOR
                 </p>
+                {sector.files.length > 0 && (
+                  <ul aria-label="Downloads" className="max-h-[22svh] w-full max-w-[260px] overflow-y-auto border-y border-border">
+                    {sector.files.map((file) => (
+                      <li key={file.id} className="border-b border-border last:border-b-0">
+                        <a
+                          href={file.file_url}
+                          download={file.file_name}
+                          className="flex items-center gap-2 px-2 py-2 text-xs text-foreground/70 hover:text-foreground transition-colors"
+                        >
+                          <Download aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{file.file_name}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <button
                   onClick={() => navigate("/")}
                   className="text-[10px] tracking-[0.3em] uppercase text-foreground/40 hover:text-foreground transition-colors"
