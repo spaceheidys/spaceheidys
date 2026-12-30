@@ -273,11 +273,24 @@ const Index = () => {
     return () => clearInterval(id);
   }, []);
 
-  // Preload all site imagery before dismissing the loading screen
+  // getContent changes identity every render; read it through a ref so progress
+  // updates never restart the preload below.
+  const getContentRef = useRef(getContent);
+  getContentRef.current = getContent;
+
+  // Hard cap from first paint: slow images or data can never block the site.
+  useEffect(() => {
+    if (!loading) return;
+    const id = setTimeout(() => { sessionStorage.setItem("loaded", "1"); setLoading(false); }, 8000);
+    return () => clearTimeout(id);
+  }, [loading]);
+
+  // Preload site imagery before dismissing the loading screen
   useEffect(() => {
     if (!loading) return;
     if (contentLoading) return;
     let cancelled = false;
+    const getContent = getContentRef.current;
 
     const gather = async () => {
       const urls = new Set<string>();
@@ -303,7 +316,7 @@ const Index = () => {
         if (Array.isArray(walls)) walls.forEach((it: any) => { const u = typeof it === "string" ? it : it?.url; if (u) urls.add(u); });
       } catch { /* ignore */ }
 
-      const list = [...urls].filter((u) => /^https?:|^\//.test(u));
+      const list = [...urls].filter((u) => /^https?:|^\//.test(u) && !/\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(u));
       if (list.length === 0) {
         if (!cancelled) { setLoadProgress(1); setTimeout(() => { if (!cancelled) { sessionStorage.setItem("loaded", "1"); setLoading(false); } }, 250); }
         return;
@@ -314,8 +327,6 @@ const Index = () => {
         done += 1;
         if (!cancelled) setLoadProgress(done / total);
       };
-      // hard cap so slow/broken images can't block forever
-      const timeout = new Promise<void>((resolve) => setTimeout(resolve, 12000));
       const preloads = list.map((url) =>
         new Promise<void>((resolve) => {
           const img = new Image();
@@ -324,7 +335,7 @@ const Index = () => {
           img.src = url;
         })
       );
-      await Promise.race([Promise.all(preloads), timeout]);
+      await Promise.all(preloads);
       if (!cancelled) {
         setLoadProgress(1);
         setTimeout(() => {
@@ -334,7 +345,7 @@ const Index = () => {
     };
     gather();
     return () => { cancelled = true; };
-  }, [loading, contentLoading, getContent]);
+  }, [loading, contentLoading]);
 
   // Pick cube background matching current time-of-day (fallback to "any", then first)
   useEffect(() => {
