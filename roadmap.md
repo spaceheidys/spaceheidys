@@ -68,3 +68,7 @@
 - [x] Fix the EMAIL room frame that is incomplete near the arrow, per the user’s preview screenshot.
 
 - [x] Make a new-achievement ✦ open the MAP when clicked.
+
+- [ ] PROJECTS V2: fourth menu item with the BIKO VAULT projects (no NORDASS, no old versions, no Windows files).
+- [ ] PROJECTS V2 item in the admin: a list where each project can be hidden, updated and deleted.
+- [ ] Keep PROJECTS V2 isolated so a broken or missing project never affects the site.
