@@ -505,7 +505,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
           </AnimatePresence>
         </div>
 
-        {sectionKey === "projects" && availableOn && availableText.trim() && (
+        {(sectionKey === "projects" || sectionKey === "projects_v2") && availableOn && availableText.trim() && (
           <div className="w-full flex justify-center mb-2 sm:mb-3 px-2">
             <div className="inline-flex items-center gap-2 bg-black px-3 py-1.5">
               <span className="relative flex w-[7px] h-[7px]">
