@@ -362,8 +362,8 @@ const PortfolioSection = forwardRef<HTMLDivElement, PortfolioSectionProps>(
                       { key: "skills" as PortfolioMenuKey, num: "", label: "SKILLS", jp: "スキル" },
                       { key: "gallery" as PortfolioMenuKey, num: "", label: "GALLERY", jp: "ギャラリー" },
                       { key: "projects" as PortfolioMenuKey, num: "", label: "PROJECTS", jp: "プロジェクト" },
-                      ...(visibility.projects_v2 ? [{ key: "projects_v2" as PortfolioMenuKey, num: "", label: "PROJECTS V2", jp: "プロジェクト" }] : []),
-                    ].map((item) => ({
+                      { key: "projects_v2" as PortfolioMenuKey, num: "", label: "PROJECTS V2", jp: "プロジェクト" },
+                    ].filter((item) => visibility[item.key as keyof typeof visibility]).map((item) => ({
                       id: item.key,
                       num: item.num,
                       label: item.label,

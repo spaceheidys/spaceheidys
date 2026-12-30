@@ -23,7 +23,12 @@ Deno.serve(async (req) => {
     console.error("project lookup failed", error.message);
     return reply(500, { error: "Project unavailable" });
   }
-  if (!item?.project_file) return reply(404, { error: "Project not found" });
+  const { data: sectionShown, error: sectionError } = await admin.rpc("section_is_public", { _section: "projects_v2" });
+  if (sectionError) {
+    console.error("section lookup failed", sectionError.message);
+    return reply(500, { error: "Project unavailable" });
+  }
+  if (!sectionShown || !item?.project_file) return reply(404, { error: "Project not found" });
 
   const { data: link, error: linkError } = await admin.storage.from("project-files").createSignedUrl(item.project_file, 60);
   if (linkError || !link) {

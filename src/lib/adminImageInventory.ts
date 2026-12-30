@@ -1,3 +1,4 @@
+import { hiddenImageUrl, syncHiddenImages } from "./hiddenImages";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -107,7 +108,11 @@ export async function readUploadedImage(target: ImageTarget, signal: AbortSignal
     if (error || !data) throw error || new Error("Private image unavailable");
     downloadUrl = data.signedUrl;
   }
-  const response = await fetch(downloadUrl, { signal });
+  let response = await fetch(downloadUrl, { signal });
+  if (!response.ok && ref.bucket === "portfolio-images") {
+    const hidden = await hiddenImageUrl(target.url);
+    if (hidden) response = await fetch(hidden, { signal });
+  }
   if (!response.ok) throw new Error("Image unavailable");
   const blob = await response.blob();
   return new File([blob], ref.path.split("/").pop() || "image.jpg", { type: blob.type });
@@ -140,6 +145,7 @@ export async function saveOptimizedImage(target: ImageTarget, file: File) {
     else query = query.eq(target.fields[0], target.url);
     const { data: saved, error } = await query.select("id").maybeSingle();
     if (error || !saved) throw error || new Error("Image changed — check again");
+    if (target.table === "portfolio_items") await syncHiddenImages();
     return url;
   } catch (error) {
     await supabase.storage.from(ref.bucket).remove([path]);

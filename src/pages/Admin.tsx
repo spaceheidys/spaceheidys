@@ -9,6 +9,8 @@ import { Input as UIInput } from "@/components/ui/input";
 import { Textarea as UITextarea } from "@/components/ui/textarea";
 import { Label as UILabel } from "@/components/ui/label";
 import { Button as UIButton } from "@/components/ui/button";
+import AdminImage from "@/components/admin/AdminImage";
+import { syncHiddenImages } from "@/lib/hiddenImages";
 import AdminTopNav from "@/components/admin/AdminTopNav";
 import { useSectionSettings } from "@/hooks/useSectionSettings";
 import {
@@ -68,7 +70,7 @@ const CollapsedGroupTile = ({
       className="relative aspect-[3/4] border border-border overflow-hidden bg-muted/10"
     >
       {imageUrl && (
-        <img src={imageUrl} alt={title} className="w-full h-full object-cover" draggable={false} />
+        <AdminImage src={imageUrl} alt={title} className="w-full h-full object-cover" draggable={false} />
       )}
       <button
         onClick={onExpand}
@@ -594,6 +596,7 @@ const Admin = () => {
     if (uploadedItems.length > 0) {
       toast.success(`Uploaded ${uploadedItems.length} image(s)${grouped ? " as group" : ""}`);
       fetchItems();
+      await syncHiddenImages();
     }
     setUploading(false);
   };
@@ -732,7 +735,9 @@ const Admin = () => {
 
   const handleVisibilityChange = async (id: string, visible: boolean) => {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, is_visible: visible } as any : i)));
-    await supabase.from("portfolio_items").update({ is_visible: visible } as any).eq("id", id);
+    const { error } = await supabase.from("portfolio_items").update({ is_visible: visible } as any).eq("id", id);
+    if (error) { toast.error("Update failed"); fetchItems(); return; }
+    await syncHiddenImages();
   };
 
   // Group-level actions
@@ -759,7 +764,7 @@ const Admin = () => {
     const { error } = await supabase.from("portfolio_items").insert(insertData);
     setUploading(false);
     if (error) toast.error("Add failed");
-    else { toast.success("Added to folder"); fetchItems(); }
+    else { toast.success("Added to folder"); fetchItems(); await syncHiddenImages(); }
   };
 
   const handleGroupToggleVisibility = async (groupId: string) => {
@@ -768,8 +773,8 @@ const Admin = () => {
     const newVisible = !anyVisible;
     setItems((prev) => prev.map((i) => i.group_id === groupId ? ({ ...i, is_visible: newVisible } as any) : i));
     const { error } = await supabase.from("portfolio_items").update({ is_visible: newVisible } as any).eq("group_id", groupId);
-    if (error) toast.error("Update failed");
-    else toast.success(newVisible ? "Folder shown" : "Folder hidden");
+    if (error) { toast.error("Update failed"); return; }
+    if (await syncHiddenImages()) toast.success(newVisible ? "Folder shown" : "Folder hidden");
   };
 
   // Renames the folder title for all group members. Per-image "About Project"
@@ -926,7 +931,7 @@ const Admin = () => {
                   editLabel={editLabel}
                   editLabelJp={editLabelJp}
                   onSelect={() => { setActiveSection(sec.section); if (sec.section === "gallery") setActiveSub("VECTOR"); }}
-                  onToggle={() => toggleSection(sec.section as any)}
+                  onToggle={async () => { await toggleSection(sec.section as any); await syncHiddenImages(); }}
                   onStartEdit={() => { setEditingSection(sec.section); setEditLabel(sec.label); setEditLabelJp(sec.label_jp); }}
                   onLabelChange={setEditLabel}
                   onLabelJpChange={setEditLabelJp}
@@ -1138,6 +1143,7 @@ const Admin = () => {
                       toast.error("Failed to add project");
                     } else {
                       toast.success("Project added!");
+                      await syncHiddenImages();
                       if (nameInput) nameInput.value = "";
                       urlInput.value = "";
                       if (descInput) descInput.value = "";
@@ -1464,6 +1470,7 @@ const Admin = () => {
                             const { error } = await supabase.from("portfolio_items").update({ image_url: newUrl }).eq("id", item.id);
                             if (!error) {
                               setItems(prev => prev.map(i => i.id === item.id ? { ...i, image_url: newUrl } : i));
+                              await syncHiddenImages();
                             }
                           }}
                           onMoveToGroup={async (targetGroupId, targetSection, targetSub) => {
@@ -1476,6 +1483,7 @@ const Admin = () => {
                             } else {
                               toast.success(targetGroupId ? "Moved to group" : "Removed from group");
                               fetchItems();
+                              await syncHiddenImages();
                             }
                           }}
                         />

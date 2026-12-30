@@ -43,6 +43,13 @@
       "when": 1798611393036,
       "tag": "0005_lock_secret_door_content_and_retire_published_code",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798612550936,
+      "tag": "0006_keep_hidden_site_content_private",
+      "breakpoints": true
     }
   ]
 }

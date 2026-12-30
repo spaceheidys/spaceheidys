@@ -76,3 +76,6 @@
 
 - [x] SECRET DOOR: enforce the visitor code on the server and retire the published default code.
 - [x] SECRET DOOR: with no password visitors enter and download files; with a password only code holders can.
+
+- [x] Security: hidden works, sections, skills, ABOUT, shop and backgrounds are unreadable for visitors, and images of hidden works lose their public link.
+- [ ] Decide whether to delete the 17 leftover gallery/project images no work uses any more (waits for the owner).

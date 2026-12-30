@@ -35,7 +35,8 @@ export function useSectionSettings() {
       .select("section, is_visible, sort_order, label, label_jp")
       .order("sort_order", { ascending: true });
     if (data) {
-      const v = { ...DEFAULT };
+      // Visitors only receive shown sections, so a missing row means the section is hidden.
+      const v = Object.fromEntries(Object.keys(DEFAULT).map((key) => [key, false])) as unknown as SectionVisibility;
       const secs: SectionSetting[] = [];
       (data as any[]).forEach((row) => {
         if (row.section in v) {

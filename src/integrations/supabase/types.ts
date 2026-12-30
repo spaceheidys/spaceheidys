@@ -673,6 +673,7 @@ export type Database = {
       }
     }
     Functions: {
+      about_is_public: { Args: Record<PropertyKey, never>; Returns: boolean }
       get_secret_door_public_settings: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -699,7 +700,9 @@ export type Database = {
         Returns: number
       }
       reset_site_visits: { Args: Record<PropertyKey, never>; Returns: number }
+      section_is_public: { Args: { _section: string }; Returns: boolean }
       set_secret_door_code: { Args: { _new_code: string }; Returns: undefined }
+      shop_is_public: { Args: Record<PropertyKey, never>; Returns: boolean }
       verify_secret_door_code: { Args: { _code: string }; Returns: boolean }
     }
     Enums: {

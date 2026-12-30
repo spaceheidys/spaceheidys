@@ -1,17 +1,19 @@
+import { Fragment, type ReactNode } from "react";
+
 /** Minimal markdown renderer (headings, lists, bold/italic, code, links, quotes, rules). */
-const inline = (s: string) => {
-  const esc = s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-  return esc
-    .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 bg-white/10 rounded text-[0.85em]">$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>")
-    .replace(
-      /\[([^\]]+)\]\((https?:[^)\s]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">$1</a>'
-    );
+const TOKEN = /`([^`]+)`|\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\((https?:[^)\s]+)\)/;
+
+/** Builds elements instead of HTML text, so nothing typed in the notes can run as code. */
+const inline = (s: string): ReactNode => {
+  const m = s.match(TOKEN);
+  if (!m) return s;
+  const [all, code, bold, italic, label, href] = m;
+  let node: ReactNode;
+  if (code) node = <code className="px-1 py-0.5 bg-white/10 rounded text-[0.85em]">{code}</code>;
+  else if (bold) node = <strong>{inline(bold)}</strong>;
+  else if (italic) node = <em>{inline(italic)}</em>;
+  else node = <a href={href} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">{inline(label)}</a>;
+  return <Fragment>{s.slice(0, m.index)}{node}{inline(s.slice(m.index! + all.length))}</Fragment>;
 };
 
 const MarkdownView = ({ source }: { source: string }) => {
@@ -25,7 +27,7 @@ const MarkdownView = ({ source }: { source: string }) => {
     blocks.push(
       <ul key={`ul-${blocks.length}`} className="list-disc pl-5 space-y-1 my-2">
         {list.map((li, i) => (
-          <li key={i} dangerouslySetInnerHTML={{ __html: inline(li) }} />
+          <li key={i}>{inline(li)}</li>
         ))}
       </ul>
     );
@@ -65,8 +67,9 @@ const MarkdownView = ({ source }: { source: string }) => {
         <p
           key={`h-${idx}`}
           className={`${sizes[level - 1]} font-display tracking-[0.15em] uppercase text-white mt-4 mb-2`}
-          dangerouslySetInnerHTML={{ __html: inline(h[2]) }}
-        />
+        >
+          {inline(h[2])}
+        </p>
       );
       return;
     }
@@ -87,14 +90,15 @@ const MarkdownView = ({ source }: { source: string }) => {
         <blockquote
           key={`q-${idx}`}
           className="my-2 pl-3 border-l-2 border-white/20 text-white/50 italic"
-          dangerouslySetInnerHTML={{ __html: inline(q[1]) }}
-        />
+        >
+          {inline(q[1])}
+        </blockquote>
       );
       return;
     }
     flushList();
     blocks.push(
-      <p key={`p-${idx}`} className="my-2 leading-relaxed" dangerouslySetInnerHTML={{ __html: inline(line) }} />
+      <p key={`p-${idx}`} className="my-2 leading-relaxed">{inline(line)}</p>
     );
   });
   flushList();

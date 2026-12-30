@@ -1,3 +1,5 @@
+import AdminImage from "./AdminImage";
+import { syncHiddenImages } from "@/lib/hiddenImages";
 import { useEffect, useRef, useState } from "react";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -82,7 +84,7 @@ const ProjectRow = ({ item, busy, onToggle, onFile, onCover, onSave, onDelete }:
           <Move size={14} />
         </button>
         <div className={`h-12 w-16 shrink-0 overflow-hidden border border-border bg-muted ${item.is_visible ? "" : "opacity-40"}`}>
-          {item.image_url && <img src={item.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
+          {item.image_url && <AdminImage src={item.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
         </div>
         <div className="min-w-0 flex-1 basis-40">
           <p className={`truncate font-display text-xs tracking-[0.15em] uppercase ${item.is_visible ? "" : "text-muted-foreground"}`}>{item.title}</p>
@@ -179,6 +181,7 @@ const ProjectsV2Section = ({ userId }: { userId?: string }) => {
       setItems([...items, data as ProjectItem]);
       setAdding(false); setDraft(draftOf()); setNewFile(null); setNewCover(null);
       toast.success("Project added");
+      await syncHiddenImages();
     } catch (error) {
       if (path) await supabase.storage.from("project-files").remove([path]);
       toast.error(error instanceof Error && error.message ? error.message : "Project was not added");
@@ -237,9 +240,9 @@ const ProjectsV2Section = ({ userId }: { userId?: string }) => {
             <ul className="grid gap-2">
               {items.map((item) => (
                 <ProjectRow key={item.id} item={item} busy={busyId === item.id}
-                  onToggle={() => run(item.id, () => updateProject(item.id, { is_visible: !item.is_visible }), item.is_visible ? `${item.title} hidden` : `${item.title} shown`)}
+                  onToggle={() => run(item.id, async () => { const saved = await updateProject(item.id, { is_visible: !item.is_visible }); await syncHiddenImages(); return saved; }, item.is_visible ? `${item.title} hidden` : `${item.title} shown`)}
                   onFile={(file) => run(item.id, async () => replaceProjectFile(item, await prepare(file)), `${item.title} updated`)}
-                  onCover={(file) => run(item.id, async () => updateProject(item.id, { image_url: await uploadCover(file) }), "Cover updated")}
+                  onCover={(file) => run(item.id, async () => { const saved = await updateProject(item.id, { image_url: await uploadCover(file) }); await syncHiddenImages(); return saved; }, "Cover updated")}
                   onSave={(next) => run(item.id, () => updateProject(item.id, fieldsOf(next)), "Saved")}
                   onDelete={() => setRemoving(item)} />
               ))}

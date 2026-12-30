@@ -1,3 +1,4 @@
+import AdminImage from "./AdminImage";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Eye, EyeOff, RotateCw } from "lucide-react";
@@ -177,7 +178,7 @@ const SortableImageCard = ({
     >
       <div ref={containerRef} className="w-full h-full overflow-hidden">
         {image_url ? (
-          <img
+          <AdminImage
             src={image_url}
             alt={title}
             className="w-full h-full object-cover pointer-events-none origin-center"
@@ -440,7 +441,7 @@ const SortableImageCard = ({
               groupImages && groupImages.length > 1 ? (
                 <div className="flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
                   {groupImages.map((url, idx) => (
-                    <img
+                    <AdminImage
                       key={idx}
                       src={url}
                       alt={`${title} ${idx + 1}`}
@@ -449,7 +450,7 @@ const SortableImageCard = ({
                   ))}
                 </div>
               ) : (
-                <img
+                <AdminImage
                   src={image_url}
                   alt={title}
                   className="max-w-[90vw] max-h-[90vh] object-contain rounded cursor-pointer"
@@ -484,13 +485,13 @@ const SortableImageCard = ({
           {/* Image / project preview */}
           <div className="relative w-full aspect-video max-h-[200px] rounded-md overflow-hidden border border-border bg-muted/20 mb-1 flex-shrink-0">
             {pendingReplacePreview ? (
-              <img
+              <AdminImage
                 src={pendingReplacePreview}
                 alt="New image"
                 className="w-full h-full object-cover"
               />
             ) : image_url ? (
-              <img
+              <AdminImage
                 src={image_url}
                 alt={title}
                 className="w-full h-full object-cover"
@@ -721,7 +722,7 @@ const SortableImageCard = ({
                   onClick={async () => { await onMoveToGroup?.(g.group_id, g.section, g.subsection); setIsMoveOpen(false); }}
                   className="flex items-center gap-2 border border-border p-2 hover:border-foreground transition-colors text-left"
                 >
-                  <img src={g.preview} alt="" className="w-12 h-12 object-cover flex-shrink-0" />
+                  <AdminImage src={g.preview} alt="" className="w-12 h-12 object-cover flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="text-[10px] font-display tracking-widest uppercase text-foreground truncate">{g.sampleTitle}</div>
                     <div className="text-[9px] font-display tracking-widest uppercase text-muted-foreground truncate">
