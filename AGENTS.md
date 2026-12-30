@@ -34,7 +34,6 @@
 - Keep achievement sector descriptors and CMS keys in the shared achievements registry, with legacy LVLUP keys preserved; this keeps admin settings aligned with entry banners without changing existing content.
 - Record achievement discoveries from active, enabled sector banners after content loads, persist them locally, and share update events with the MAP tab; tab switches must not navigate or expose undiscovered titles/images.
 - PROJECTS V2 items are single self-contained HTML files in the private project-files bucket (admin-only storage; visitors use project-file links for visible items), packed by projectBundle and run through ProjectFrame without same-origin access; never put project code in the repo or main page, so a broken project cannot affect the site.
-- Achievement tree placement (sector, parent) lives in the shared achievements registry and is resolved by achievementTree over enabled zones, so the ACHIEVEMENTS tab never hardcodes layout or reveals locked titles/images.
+- Achievement tree placement lives in the achievements registry, resolved by achievementTree, so the tab never hardcodes layout or reveals locked items.
 
-- Hidden content is withheld by database read rules that follow the item, section, ABOUT and shop switches (not by page filters), so a missing section row means hidden; any new visitor-readable content needs the same rule.
-- Images of hidden portfolio works live in the private portfolio-hidden bucket; every admin change to a work's or section's visibility, image or section calls sync-hidden-images and admin previews use AdminImage, because public links bypass database rules.
+- Hiding is enforced by database read rules, never page filters (missing section row = hidden); every admin visibility/image/section change calls sync-hidden-images, because public image links bypass those rules.
