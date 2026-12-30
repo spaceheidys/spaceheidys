@@ -33,5 +33,5 @@
 
 - Keep achievement sector descriptors and CMS keys in the shared achievements registry, with legacy LVLUP keys preserved; this keeps admin settings aligned with entry banners without changing existing content.
 - Record achievement discoveries from active, enabled sector banners after content loads, persist them locally, and share update events with the MAP tab; tab switches must not navigate or expose undiscovered titles/images.
-- PROJECTS V2 items are single self-contained HTML files in the private project-files bucket (readable only while the item is visible), packed by projectBundle and run through ProjectFrame without same-origin access; never put project code in the repo or main page, so a broken project cannot affect the site.
+- PROJECTS V2 items are single self-contained HTML files in the private project-files bucket (storage rules admin-only; visitors get a one-minute link from the project-file function, only while the item is visible), packed by projectBundle and run through ProjectFrame without same-origin access; never put project code in the repo or main page, so a broken project cannot affect the site.
 - Achievement tree placement (sector, parent) lives in the shared achievements registry and is resolved by achievementTree over enabled zones, so the ACHIEVEMENTS tab never hardcodes layout or reveals locked titles/images.

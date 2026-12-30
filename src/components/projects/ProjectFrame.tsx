@@ -22,11 +22,13 @@ const ProjectFrame = ({ id, file, title, className = "" }: ProjectFrameProps) =>
     setFailed(false);
     (async () => {
       const [{ data, error }, saved] = await Promise.all([
-        supabase.storage.from("project-files").download(file),
+        supabase.functions.invoke<{ url: string }>("project-file", { body: { id } }),
         loadProjectSave(id),
       ]);
-      if (error || !data) throw error || new Error("Project file missing");
-      const html = await data.text();
+      if (error || !data?.url) throw error || new Error("Project file missing");
+      const response = await fetch(data.url);
+      if (!response.ok) throw new Error("Project file missing");
+      const html = await response.text();
       if (active) setPage(buildProjectDocument(html, saved));
     })().catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
