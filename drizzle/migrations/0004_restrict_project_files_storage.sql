@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Anyone can read files of visible projects" ON storage.objects;

@@ -29,6 +29,13 @@
       "when": 1798609290796,
       "tag": "0003_visitors_read_visible_project_files",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798610567169,
+      "tag": "0004_restrict_project_files_storage",
+      "breakpoints": true
     }
   ]
 }
