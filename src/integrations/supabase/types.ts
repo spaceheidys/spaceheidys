@@ -200,6 +200,7 @@ export type Database = {
           is_visible: boolean
           notes: string | null
           project_date: string
+          project_file: string | null
           project_url: string | null
           section: string
           sort_order: number
@@ -224,6 +225,7 @@ export type Database = {
           is_visible?: boolean
           notes?: string | null
           project_date?: string
+          project_file?: string | null
           project_url?: string | null
           section: string
           sort_order?: number
@@ -247,6 +249,7 @@ export type Database = {
           is_visible?: boolean
           notes?: string | null
           project_date?: string
+          project_file?: string | null
           project_url?: string | null
           section?: string
           sort_order?: number
