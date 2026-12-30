@@ -15,6 +15,7 @@ import PortfolioGallery from "@/components/Portfolio_menu/PortfolioGallery";
 import SkillsDisplay from "@/components/Portfolio_menu/SkillsDisplay";
 import MusicEqualizer from "@/components/MusicEqualizer";
 import { useGallerySubs } from "@/hooks/useGallerySubs";
+import { useSectionSettings } from "@/hooks/useSectionSettings";
 
 interface PortfolioSectionProps {
   activePortfolioKey: PortfolioMenuKey | null;
@@ -66,6 +67,7 @@ const PortfolioSection = forwardRef<HTMLDivElement, PortfolioSectionProps>(
     ref
   ) => {
     const { subs: gallerySubs } = useGallerySubs();
+    const { visibility } = useSectionSettings();
     const spreadEnabled = cardSpreadEnabled(getContent("card_spread_enabled"));
     const CardDisplay = spreadEnabled ? PortfolioCardSpread : PortfolioCard;
     const [spreadCount, setSpreadCount] = useState(0);
@@ -360,6 +362,7 @@ const PortfolioSection = forwardRef<HTMLDivElement, PortfolioSectionProps>(
                       { key: "skills" as PortfolioMenuKey, num: "", label: "SKILLS", jp: "スキル" },
                       { key: "gallery" as PortfolioMenuKey, num: "", label: "GALLERY", jp: "ギャラリー" },
                       { key: "projects" as PortfolioMenuKey, num: "", label: "PROJECTS", jp: "プロジェクト" },
+                      ...(visibility.projects_v2 ? [{ key: "projects_v2" as PortfolioMenuKey, num: "", label: "PROJECTS V2", jp: "プロジェクト" }] : []),
                     ].map((item) => ({
                       id: item.key,
                       num: item.num,
@@ -374,12 +377,12 @@ const PortfolioSection = forwardRef<HTMLDivElement, PortfolioSectionProps>(
 
                   return (
                     <div className="px-4 sm:px-8 md:px-12 lg:px-16">
-                      <div className="flex flex-nowrap items-center justify-center gap-6 sm:gap-8 md:gap-10 py-3 sm:py-4 overflow-x-auto scrollbar-hide">
+                      <div className="flex flex-nowrap items-center justify-center gap-4 sm:gap-8 md:gap-10 py-3 sm:py-4 overflow-x-auto scrollbar-hide">
                         {items.map((item) => (
                           <button
                             key={item.id}
                             onClick={item.onClick}
-                            className={`group flex flex-col items-center gap-1 cursor-pointer transition-colors duration-300 ${
+                            className={`group flex flex-col items-center gap-1 whitespace-nowrap cursor-pointer transition-colors duration-300 ${
                               item.active ? "text-[hsl(72,95%,60%)]" : "text-white/50 hover:text-white"
                             }`}
                           >

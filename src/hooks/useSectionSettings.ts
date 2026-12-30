@@ -12,6 +12,7 @@ export interface SectionSetting {
 export interface SectionVisibility {
   gallery: boolean;
   projects: boolean;
+  projects_v2: boolean;
   skills: boolean;
   archive: boolean;
   about: boolean;
@@ -21,7 +22,7 @@ export interface SectionVisibility {
   share: boolean;
 }
 
-const DEFAULT: SectionVisibility = { gallery: true, projects: true, skills: true, archive: true, about: true, contact_title: true, contact_body: true, contact_email: true, share: true };
+const DEFAULT: SectionVisibility = { gallery: true, projects: true, projects_v2: true, skills: true, archive: true, about: true, contact_title: true, contact_body: true, contact_email: true, share: true };
 
 export function useSectionSettings() {
   const [visibility, setVisibility] = useState<SectionVisibility>(DEFAULT);

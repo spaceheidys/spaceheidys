@@ -48,6 +48,7 @@ const AdminSEO = lazyWithRetry(() => import("./pages/AdminSEO"));
 const AdminShop = lazyWithRetry(() => import("./pages/AdminShop"));
 const AdminVisits = lazyWithRetry(() => import("./pages/AdminVisits"));
 const Shop = lazyWithRetry(() => import("./pages/Shop"));
+const ProjectPage = lazyWithRetry(() => import("./pages/ProjectPage"));
 const Profile = lazyWithRetry(() => import("./pages/Profile"));
 
 const queryClient = new QueryClient();
@@ -86,6 +87,7 @@ const App = () => {
               <Route path="/admin/seo" element={<AdminSEO />} />
               <Route path="/admin/shop" element={<AdminShop />} />
               <Route path="/admin/visits" element={<AdminVisits />} />
+              <Route path="/project/:id" element={<ProjectPage />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

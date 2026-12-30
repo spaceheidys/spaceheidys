@@ -29,6 +29,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import SortableImageCard from "@/components/admin/SortableImageCard";
 import ShareSection from "@/components/admin/ShareSection";
+import ProjectsV2Section from "@/components/admin/ProjectsV2Section";
 import SkillsSection from "@/components/admin/SkillsSection";
 import { useSectionContent } from "@/hooks/useSectionContent";
 import { useGallerySubs } from "@/hooks/useGallerySubs";
@@ -134,7 +135,7 @@ const CollapsedGroupTile = ({
   );
 };
 
-const PORTFOLIO_SECTION_KEYS = ["gallery", "projects", "skills", "archive", "share"];
+const PORTFOLIO_SECTION_KEYS = ["gallery", "projects", "projects_v2", "skills", "archive", "share"];
 
 import type { SectionSetting } from "@/hooks/useSectionSettings";
 
@@ -940,6 +941,8 @@ const Admin = () => {
 
         {activeSection === "share" && <ShareSection />}
 
+        {activeSection === "projects_v2" && <ProjectsV2Section userId={user.id} />}
+
         {/* SKILLS section */}
         {activeSection === "skills" && (
           <>
@@ -959,7 +962,7 @@ const Admin = () => {
         )}
 
         {/* Upload area */}
-        {activeSection !== "share" && activeSection !== "skills" && (<div className="flex flex-col gap-2 mb-6">
+        {activeSection !== "share" && activeSection !== "skills" && activeSection !== "projects_v2" && (<div className="flex flex-col gap-2 mb-6">
         <div className="flex gap-3">
           <label className="flex-1 flex items-center justify-center gap-2 border border-dashed border-border hover:border-foreground/30 transition-colors py-6 cursor-pointer">
             {uploading ? (
@@ -1203,7 +1206,7 @@ const Admin = () => {
         </div>)}
 
         {/* Bulk select toolbar */}
-        {activeSection !== "share" && activeSection !== "skills" && items.length > 0 && (
+        {activeSection !== "share" && activeSection !== "skills" && activeSection !== "projects_v2" && items.length > 0 && (
           <div className="flex items-center gap-2 mb-2">
             <button
               onClick={() => {
@@ -1291,7 +1294,7 @@ const Admin = () => {
         )}
 
         {/* Items grid */}
-        {activeSection !== "share" && activeSection !== "skills" && (fetching ? (
+        {activeSection !== "share" && activeSection !== "skills" && activeSection !== "projects_v2" && (fetching ? (
           <div className="flex justify-center py-12">
             <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
           </div>

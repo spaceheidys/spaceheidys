@@ -3,7 +3,7 @@ import { Heart } from "lucide-react";
 import { useSectionSettings } from "@/hooks/useSectionSettings";
 import { useGallerySubs } from "@/hooks/useGallerySubs";
 
-export type PortfolioMenuKey = "gallery" | "projects" | "skills" | "archive" | "favorites";
+export type PortfolioMenuKey = "gallery" | "projects" | "projects_v2" | "skills" | "archive" | "favorites";
 
 interface PortfolioMenuProps {
   visible: boolean;
@@ -20,7 +20,7 @@ const PortfolioMenu = ({ visible, activeKey, onSelect, onBack, onGallerySubSelec
 
   if (!visible) return null;
 
-  const portfolioKeys = ["gallery", "projects", "skills", "archive"];
+  const portfolioKeys = ["gallery", "projects", "projects_v2", "skills", "archive"];
   const menuItems = sections
     .filter((s) => portfolioKeys.includes(s.section) && visibility[s.section as keyof typeof visibility])
     .map((s) => ({ label: s.label_jp || s.label, en: s.label || s.section.toUpperCase(), key: s.section }));

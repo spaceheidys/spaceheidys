@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, X, ExternalLink, Heart, Copy, ArrowLeft, ArrowRight, FileText } from "lucide-react";
+import ProjectPreview from "@/components/projects/ProjectPreview";
 import MarkdownView from "@/components/MarkdownView";
 import { supabase } from "@/integrations/supabase/client";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -26,6 +27,7 @@ interface PortfolioItem {
   image_url?: string;
   group_id?: string | null;
   project_url?: string | null;
+  project_file?: string | null;
   description?: string;
   tags?: string[];
   project_date?: string;
@@ -41,6 +43,7 @@ interface GalleryEntry {
   image_url?: string;
   groupImages?: string[];
   project_url?: string | null;
+  project_file?: string | null;
   description?: string;
   tags?: string[];
   project_date?: string;
@@ -55,6 +58,7 @@ const makeItems = (count: number): PortfolioItem[] =>
 const defaultSectionItems: Partial<Record<PortfolioMenuKey, PortfolioItem[]>> = {
   gallery: makeItems(6),
   projects: makeItems(16),
+  projects_v2: [],
   skills: makeItems(16),
   archive: makeItems(8),
 };
@@ -173,7 +177,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
     ? sectionKey === "gallery"
       ? ITEMS_PER_PAGE_MOBILE_GALLERY
       : ITEMS_PER_PAGE_MOBILE_OTHER
-    : sectionKey === "projects"
+    : sectionKey === "projects" || sectionKey === "projects_v2"
       ? ITEMS_PER_PAGE_DESKTOP_PROJECTS
       : ITEMS_PER_PAGE_DESKTOP;
   const [dbItems, setDbItems] = useState<PortfolioItem[] | null>(null);
@@ -249,7 +253,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
         }
         const { data } = await (supabase
           .from("portfolio_items")
-          .select("id, title, image_url, sort_order, group_id, project_url, description, tags, project_date, doc_md, section, allow_rotate")
+          .select("id, title, image_url, sort_order, group_id, project_url, project_file, description, tags, project_date, doc_md, section, allow_rotate")
           .in("id", favIds)
           .eq("is_visible", true as any)
           .order("sort_order", { ascending: true }) as any);
@@ -260,7 +264,8 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
               label: d.title || "",
               image_url: d.image_url,
               group_id: d.group_id || null,
-              project_url: d.project_url || null,
+              project_url: d.project_file ? `${window.location.origin}/project/${d.id}` : d.project_url || null,
+            project_file: d.project_file || null,
               description: d.description || "",
               tags: d.tags || [],
               project_date: d.project_date || "",
@@ -276,7 +281,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
 
       let query = (supabase
         .from("portfolio_items")
-        .select("id, title, image_url, sort_order, group_id, project_url, description, tags, project_date, doc_md, allow_rotate")
+        .select("id, title, image_url, sort_order, group_id, project_url, project_file, description, tags, project_date, doc_md, allow_rotate")
         .eq("section", sectionKey)
         .eq("is_visible", true as any)
         .order("sort_order", { ascending: true }) as any);
@@ -293,7 +298,8 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
             label: d.title || "",
             image_url: d.image_url,
             group_id: d.group_id || null,
-            project_url: d.project_url || null,
+            project_url: d.project_file ? `${window.location.origin}/project/${d.id}` : d.project_url || null,
+            project_file: d.project_file || null,
             description: d.description || "",
             tags: d.tags || [],
             project_date: d.project_date || "",
@@ -302,7 +308,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
           }))
         );
       } else {
-        setDbItems(null);
+        setDbItems(sectionKey === "projects_v2" ? [] : null);
       }
     };
     fetchItems();
@@ -329,6 +335,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
           image_url: item.image_url,
           groupImages: groupItems.map((g) => g.image_url!).filter(Boolean),
           project_url: item.project_url,
+          project_file: item.project_file,
           description: item.description,
           tags: item.tags,
           project_date: item.project_date,
@@ -342,6 +349,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
           label: item.label,
           image_url: item.image_url,
           project_url: item.project_url,
+          project_file: item.project_file,
           description: item.description,
           tags: item.tags,
           project_date: item.project_date,
@@ -464,9 +472,10 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
       jp: {
         gallery: "ギャラリー",
         projects: "プロジェクト",
+        projects_v2: "プロジェクト",
         archive: "アーカイブ",
       }[sectionKey] || "",
-      label: sectionKey === "projects" ? "PROJECTS" : sectionKey.toUpperCase(),
+      label: sectionKey === "projects_v2" ? "PROJECTS V2" : sectionKey.toUpperCase(),
     };
   }, [sectionKey, gallerySub, gallerySubs]);
 
@@ -548,7 +557,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
                   loading="lazy"
                   onContextMenu={(e) => e.preventDefault()}
                 />
-              ) : item.project_url ? (
+              ) : item.project_url && !item.project_file ? (
                 <div className="w-full h-full overflow-hidden relative bg-black">
                   <iframe
                     src={item.project_url}
@@ -568,6 +577,10 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
           ))}
         </motion.div>
       </AnimatePresence>
+
+      {sectionKey === "projects_v2" && dbItems?.length === 0 && (
+        <p className="py-12 text-xs font-display tracking-[0.2em] uppercase text-white/50">No projects yet</p>
+      )}
 
       {hasPagination && (
         <div className="flex items-center justify-center gap-2 mt-2 sm:mt-3 z-10">
@@ -629,6 +642,9 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
                 <div className="w-full max-h-full min-h-0 flex flex-col sm:flex-row gap-0 rounded-lg overflow-hidden border border-white/10 bg-black/90">
                   {/* Preview iframe - sized by aspect ratio */}
                   <div className="h-[30svh] sm:h-full sm:flex-1 min-w-0 relative overflow-hidden shrink-0">
+                    {selectedEntry.project_file ? (
+                      <ProjectPreview id={selectedEntry.id} file={selectedEntry.project_file} title={selectedEntry.label} />
+                    ) : (
                     <iframe
                       src={selectedEntry.project_url || undefined}
                       title={selectedEntry.label}
@@ -658,6 +674,7 @@ const PortfolioGallery = ({ sectionKey = "gallery", gallerySub, onPageInfo, onLi
                         }
                       }}
                     />
+                    )}
                   </div>
                   {/* Info panel - matches preview height */}
                   <div className="flex-1 sm:flex-none min-h-0 min-w-0 sm:w-[280px] lg:w-[320px] flex flex-col p-4 sm:p-6 border-t sm:border-t-0 sm:border-l border-white/10 bg-black/95 overflow-hidden">
